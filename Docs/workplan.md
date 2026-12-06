@@ -30,7 +30,8 @@ Stop for review after each phase.
 ### M1 spike checklist
 
 `Spikes/StreamWall.WebViewSpike` (throwaway, opts out of central packages as
-in RingView) runs against a local fake site under `example.invalid` only.
+in RingView; removed in v0.2.3, recover it from commit `2dea5ec`, e.g. for the
+M4 12-cell measurement) runs against a local fake site under `example.invalid` only.
 Generate its clip with `Spikes/gen-media.sh`, then run the exe with
 `--mode checks` or `--mode load --cells 12 --flags all|autoplay|none --occlude`.
 Cells are muted by WebView2 unless `--audible` is given.
@@ -183,7 +184,7 @@ With streams configured in the app by the user:
 
 ### Browser and walls (M3)
 
-- The control panel has Walls / Browser / Streams / Settings tabs (stacked
+- The control panel has Browser / Walls / Streams / Settings tabs (stacked
   pages, not a TabControl, so the Browser's web view survives tab switches).
   Send to wall opens `PickerWindow` (its own window: nothing draws over the
   Browser's web view) with every wall's map, a replace confirm and Next empty
@@ -261,6 +262,13 @@ With streams configured in the app by the user:
   tab, its strip and walls with streams run in tests without WebView2.
 
 ### Decisions log
+
+- **2026-12-06** - v0.2.3 from using v0.2.2: the **Browser tab comes first** and the control panel
+  opens on it (user: the Browser is the main focus; Walls was the old start tab). Packages bumped to
+  the latest stable on the .NET 10 LTS line (Avalonia 12.2.1, WebView2 1.0.4370.26, xunit.v3 4.0.4,
+  TimeProvider.Testing 10.11.1; .NET 11 packages are skipped on purpose), SDK pin 10.0.404. The
+  M1 spike (`Spikes/`) is removed: its scripts and fake site live on in the app (`Web/`, `DemoSite`)
+  and its results above; it is in history at `2dea5ec`.
 
 - **2026-11-21** - App icon (v0.2.2) from the user's artwork: `Scripts/gen-icons.sh` trims to the
   visible shape and centers it **edge to edge** (user: a smaller icon than its neighbors is not

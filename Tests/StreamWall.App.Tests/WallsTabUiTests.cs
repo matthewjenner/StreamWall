@@ -9,6 +9,7 @@ public sealed class WallsTabUiTests
     public Task TheMonitorListShowsTheConfiguredMonitor() => TestApp.Run(() =>
     {
         using UiHarness ui = UiHarness.Start();
+        ui.ShowTab("Walls");
         ui.Host.Update(c => WallLayout.UpdateWall(c, c.Walls[0].Id, w => w with { Monitor = 1 }));
         ui.Settle();
 
@@ -34,6 +35,7 @@ public sealed class WallsTabUiTests
     public Task ClosingAWallFromItsSwitchIsSaved() => TestApp.Run(() =>
     {
         using UiHarness ui = UiHarness.Start();
+        ui.ShowTab("Walls");
         ui.Click(ui.Named<ToggleSwitch>("OpenSwitch"));
         ui.Host.Config.Walls[0].IsOpen.Should().BeFalse();
     });

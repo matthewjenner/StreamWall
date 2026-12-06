@@ -98,6 +98,9 @@ internal sealed class UiHarness : IDisposable
 
     public TextBlock TextNamed(string name) => Named<TextBlock>(name);
 
+    /// <summary>Clicks a header tab (the panel opens on Browser; Walls tests switch first).</summary>
+    public void ShowTab(string tab) => Click(Named<Button>(tab + "TabButton"));
+
     public void Click(Control control)
     {
         var window = (Window)TopLevel.GetTopLevel(control)!;

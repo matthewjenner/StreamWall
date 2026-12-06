@@ -22,6 +22,19 @@ public sealed class MainWindowUiTests
     });
 
     [Fact]
+    public Task TheControlPanelOpensOnTheBrowserTabWhichComesFirst() => TestApp.Run(() =>
+    {
+        using UiHarness ui = UiHarness.Start();
+        ui.ViewModel.SelectedTab.Should().Be(ControlPanelTab.Browser, "the Browser is the main tab");
+        ui.Named<BrowserView>("Browser").IsEffectivelyVisible.Should().BeTrue();
+        ui.Named<Button>("BrowserTabButton").Classes.Should().Contain("selected");
+
+        var header = (Panel)ui.Named<Button>("BrowserTabButton").Parent!;
+        header.Children.OfType<Button>().Select(b => b.Name).Take(4).Should().Equal(
+            "BrowserTabButton", "WallsTabButton", "StreamsTabButton", "SettingsTabButton");
+    });
+
+    [Fact]
     public Task TabsSwitchPages() => TestApp.Run(() =>
     {
         using UiHarness ui = UiHarness.Start();
@@ -36,6 +49,7 @@ public sealed class MainWindowUiTests
     public Task WallsCanBeAddedUpToThree() => TestApp.Run(() =>
     {
         using UiHarness ui = UiHarness.Start();
+        ui.ShowTab("Walls");
         Button add = ui.Named<Button>("AddWallButton");
         ui.Click(add);
         ui.Click(add);
@@ -150,6 +164,7 @@ public sealed class MainWindowUiTests
     public Task ClearingACellFromTheWallsTabKeepsTheStream() => TestApp.Run(() =>
     {
         using UiHarness ui = UiHarness.Start();
+        ui.ShowTab("Walls");
         ui.Click(ui.FindAll<Button>(b => b.Name == "ClearCell").First());
         ui.Host.Config.Walls[0].Cells[0].Should().BeNull();
         ui.Host.Config.Streams.Should().HaveCount(3);

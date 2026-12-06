@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Microsoft.Web.WebView2.Core;
@@ -24,6 +25,7 @@ public sealed class BrowserTabView : Panel
     private CoreWebView2? _core;
     private ControllerZoom? _zoom;
     private bool _closed;
+    private bool _wanted;
 
     public BrowserTabView(BrowserTabViewModel tab, BrowserViewModel browser)
     {
@@ -36,13 +38,24 @@ public sealed class BrowserTabView : Panel
 
     public BrowserTabViewModel Tab => _tab;
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        if (_wanted)
+            EnsureCreated();
+    }
+
     public bool CanGoBack => _core?.CanGoBack == true;
 
     public bool CanGoForward => _core?.CanGoForward == true;
 
-    /// <summary>Creates the web view (once) and loads the tab's page.</summary>
+    /// <summary>
+    /// Creates the web view (once) and loads the tab's page. Asked before this view is in the
+    /// window (the panel opening on the Browser tab), it is created when it gets there.
+    /// </summary>
     public void EnsureCreated()
     {
+        _wanted = true;
         if (_view is not null || _closed || VisualRoot is null || !_browser.Web.Enabled)
             return;
         var view = new NativeWebView();

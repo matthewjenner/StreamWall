@@ -29,10 +29,10 @@
                     <TextBlock Text="{Binding Version}" Opacity="0.6" VerticalAlignment="Bottom" Margin="0,0,0,3" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <Button Name="WallsTabButton" Classes="tab" Classes.selected="{Binding IsWallsTab}" Content="Walls"
-                            Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:ControlPanelTab.Walls}" />
                     <Button Name="BrowserTabButton" Classes="tab" Classes.selected="{Binding IsBrowserTab}" Content="Browser"
                             Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:ControlPanelTab.Browser}" />
+                    <Button Name="WallsTabButton" Classes="tab" Classes.selected="{Binding IsWallsTab}" Content="Walls"
+                            Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:ControlPanelTab.Walls}" />
                     <Button Name="StreamsTabButton" Classes="tab" Classes.selected="{Binding IsStreamsTab}" Content="Streams"
                             Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:ControlPanelTab.Streams}" />
                     <Button Name="SettingsTabButton" Classes="tab" Classes.selected="{Binding IsSettingsTab}" Content="Settings"

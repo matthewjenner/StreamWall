@@ -14,7 +14,7 @@ internal static class RepositoryFiles
     ];
 
     /// <summary>Where to look. The repository root itself is walked for the root-level files.</summary>
-    public static readonly string[] AuthoredRoots = ["Src", "Tests", "Spikes", "Docs", "Scripts", ".github", ".githooks"];
+    public static readonly string[] AuthoredRoots = ["Src", "Tests", "Docs", "Scripts", ".github", ".githooks"];
 
     /// <summary>Every authored file, skipping build output.</summary>
     public static IEnumerable<string> Authored()

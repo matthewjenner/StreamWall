@@ -16,10 +16,9 @@ It is **.NET 10 + Avalonia 12**, following Klakr's layout and the standards of
 Updatr and RingView (the newest local apps), released with Velopack from this
 **public** repo. `Docs/workplan.md` has the phases and decisions.
 
-Status: **v0.2.0.** The control panel (Walls / Browser with tabs /
-Streams / Settings), 1-3 wall windows, Send to wall with the picker, and the
+Status: **v0.2.3.** The control panel (Browser with tabs, where it opens /
+Walls / Streams / Settings), 1-3 wall windows, Send to wall with the picker, and the
 demo site work. Next: M4 wall polish, M5 resilience (see `Docs/workplan.md`).
-The M1 spike lives in `Spikes/StreamWall.WebViewSpike`.
 
 ## Privacy (non-negotiable)
 
@@ -55,7 +54,6 @@ dotnet run --project Src/StreamWall.App -- --demo --screenshot <folder>  # Send 
 ./Scripts/run.sh [Debug|Release] [app args]     # clean, build, run
 ./Scripts/bump-version.sh [Major|Minor|Patch]   # edits Directory.Build.props only
 ./Scripts/gen-icons.sh <art.png>                # regenerate Assets/icon.ico + icon.png (ImageMagick)
-./Spikes/gen-media.sh                           # the spike's synthetic clip (needs ffmpeg)
 ```
 
 `./Scripts/pack.sh [folder]` builds the Velopack installer locally (needs `dotnet tool install -g vpk --version 1.2.161`). Headless UI tests cannot run WebView2,
@@ -90,7 +88,6 @@ Tests/StreamWall.Core.Tests/     Conventions (ASCII, US English, Core purity, UR
                                  redaction, pseudonyms, config rules/document/repository.
 Tests/StreamWall.Platform.Tests/ Real DPAPI round-trip and quarantine, log file, paths (temp folders).
 Tests/StreamWall.App.Tests/      Headless UI tests on the demo host (UiHarness; not Avalonia.Headless.XUnit).
-Spikes/                    Throwaway proofs, outside the solution and central packages.
 Scripts/                   run, bump-version, pack, gen-icons.
 Directory.Build.props      Version + shared Windows TFM.
 Directory.Build.targets    Drops WebView2's WPF/WinForms references (MSB3277).

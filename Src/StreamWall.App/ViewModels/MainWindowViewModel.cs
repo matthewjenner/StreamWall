@@ -7,10 +7,11 @@ using StreamWall.Core.Presentation;
 
 namespace StreamWall.App.ViewModels;
 
+/// <summary>The control panel's tabs, in header order. Browser comes first: it is where the app opens.</summary>
 public enum ControlPanelTab
 {
-    Walls,
     Browser,
+    Walls,
     Streams,
     Settings,
 }
@@ -53,7 +54,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsWallsTab), nameof(IsBrowserTab), nameof(IsStreamsTab), nameof(IsSettingsTab))]
-    private ControlPanelTab _selectedTab = ControlPanelTab.Walls;
+    private ControlPanelTab _selectedTab = ControlPanelTab.Browser;
 
     [ObservableProperty]
     private bool _isLoading = true;

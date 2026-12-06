@@ -171,6 +171,7 @@ public sealed class StripActionsUiTests
     public Task TheReloadAllButtonAsksTheWalls() => TestApp.Run(() =>
     {
         using UiHarness ui = UiHarness.Start();
+        ui.ShowTab("Walls");
         bool asked = false;
         ui.Host.ReloadAllRequested += () => asked = true;
         ui.Click(ui.Named<Button>("ReloadAllButton"));

@@ -4,7 +4,7 @@ StreamWall is a .NET 10 + Avalonia 12 desktop app for Windows. Product design:
 [DESIGN.md](DESIGN.md). Status and decisions: [workplan.md](workplan.md).
 
 This describes the target architecture. The web view approach was proven by
-the M1 spike (`Spikes/StreamWall.WebViewSpike`; results in the workplan).
+the M1 spike (results in the workplan; its code was removed after commit `2dea5ec`).
 
 ## Stack
 

@@ -143,9 +143,10 @@ developer or AI assistant sees while working on the app. The repo is public.
 - **Reload all** on the Walls tab reloads every cell, staggered like startup.
 - **Presets.** Save and restore whole arrangements (walls, grids, cell-to-stream
   mapping, volumes). The last-used preset loads on launch.
-- **Control panel.** Tabs: **Walls** (the 1-3 walls with their grids, add /
+- **Control panel.** Tabs, in order: **Browser** (above; the main tab, where
+  the app opens), **Walls** (the 1-3 walls with their grids, add /
   open / close / remove, monitor and grid size; Start all / Stop all / Reload
-  all; master volume and mute; session status), **Browser** (above), **Streams**
+  all; master volume and mute; session status), **Streams**
   (the library: label, masked URL, optional video selector, default volume;
   rename, remove, reorder, paste a URL), **Settings** (stall timeout, presets,
   pseudonyms, Sign out & clear session, which wipes the profile after
