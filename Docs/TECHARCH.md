@@ -67,7 +67,7 @@ StreamWall.App       Avalonia: AppHost composition root (real or --demo), the sh
                      global hotkeys, screenshot mode, and the embedded demo site.
 ```
 
-`Platform` and `App` target `net10.0-windows10.0.19041.0` (shared property in
+`Platform` and `App` target `net10.0-windows10.0.26100.0`, minimum Windows 10.0.19041 (shared properties in
 `Directory.Build.props`, as in RingView).
 
 ## Threading

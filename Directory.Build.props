@@ -24,8 +24,11 @@
 
   <!-- Shared values for the Windows-specific projects; Core and Core.Tests ignore them. -->
   <PropertyGroup>
-    <!-- 19041 = Windows 10 2004, the oldest supported build. -->
-    <StreamWallWindowsTfm>net10.0-windows10.0.19041.0</StreamWallWindowsTfm>
+    <!--
+      TFM: the newest Windows SDK the .NET 10 SDK supports (26100). Min: 19041 = Windows 10 2004,
+      the oldest supported build (SupportedOSPlatformVersion).
+    -->
+    <StreamWallWindowsTfm>net10.0-windows10.0.26100.0</StreamWallWindowsTfm>
     <StreamWallMinWindows>10.0.19041.0</StreamWallMinWindows>
   </PropertyGroup>
 </Project>
