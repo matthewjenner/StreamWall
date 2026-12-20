@@ -17,7 +17,6 @@ public sealed class StreamLabelsTests
     [Theory]
     [InlineData(StreamLabelMode.PageTitle, "Front door - Live")]
     [InlineData(StreamLabelMode.PageTitleNewOnly, "Front door - Live")]
-    [InlineData(StreamLabelMode.FollowPageTitle, "Front door - Live")]
     [InlineData(StreamLabelMode.Numbered, "Stream 1")]
     public void ANewStreamIsLabeledByTheMode(StreamLabelMode mode, string expected)
     {
@@ -46,10 +45,9 @@ public sealed class StreamLabelsTests
 
     [Theory]
     [InlineData(StreamLabelMode.PageTitle, "Stream 1", "Back yard", "Back yard")]         // fills a default label
-    [InlineData(StreamLabelMode.PageTitle, "Front door", "Back yard", "Front door")]      // a title label stays put
+    [InlineData(StreamLabelMode.PageTitle, "Front door", "Back yard", "Back yard")]       // follows a changed or late title
     [InlineData(StreamLabelMode.PageTitleNewOnly, "Stream 1", "Back yard", "Stream 1")]   // never touches existing
-    [InlineData(StreamLabelMode.FollowPageTitle, "Front door", "Back yard", "Back yard")] // follows any change
-    [InlineData(StreamLabelMode.FollowPageTitle, "Stream 1", "Back yard", "Back yard")]
+    [InlineData(StreamLabelMode.PageTitleNewOnly, "Front door", "Back yard", "Front door")]
     [InlineData(StreamLabelMode.Numbered, "Stream 1", "Back yard", "Stream 1")]           // never uses titles
     public void ACellsPageTitleRelabelsByTheMode(StreamLabelMode mode, string label, string pageTitle, string expected)
     {
@@ -60,9 +58,50 @@ public sealed class StreamLabelsTests
         StreamLabels.ApplyPageTitle(c, id, pageTitle).Streams.Single().Label.Should().Be(expected);
     }
 
+    [Fact]
+    public void ATitleThatLoadsLateReplacesTheSitesPlaceholderTitle()
+    {
+        // The bug from using v0.2.3: sent while the page still had the site's default title, the
+        // label kept it forever. The cell's later title reports now replace it, every time.
+        (AppConfig c, Guid wall) = Setup(StreamLabelMode.PageTitle);
+        (c, Guid id, _) = WallLayout.SendToWall(c, Url1, new CellRef(wall, 0), "Site");
+        c = StreamLabels.ApplyPageTitle(c, id, "Front door - Live");
+        c.Streams.Single().Label.Should().Be("Front door - Live");
+        c = StreamLabels.ApplyPageTitle(c, id, "Front door - Offline");
+        c.Streams.Single().Label.Should().Be("Front door - Offline");
+    }
+
+    [Theory]
+    [InlineData("https://cams.example.invalid/view/1")]
+    [InlineData("cams.example.invalid/view/1")]
+    [InlineData("cams.example.invalid")]
+    [InlineData("about:blank/x")]
+    public void AnAddressIsNeverTakenAsATitle(string title)
+    {
+        // WebView2 reports the address as the title until the page has one; labels show unmasked.
+        StreamLabels.FromTitle(title).Should().BeNull();
+        (AppConfig c, Guid wall) = Setup(StreamLabelMode.PageTitle);
+        (c, Guid id, _) = WallLayout.SendToWall(c, Url1, new CellRef(wall, 0), title);
+        c.Streams.Single().Label.Should().Be("Stream 1");
+        StreamLabels.ApplyPageTitle(c, id, title).Should().BeSameAs(c);
+    }
+
+    [Theory]
+    [InlineData("Front door - Live", "Front door - Live")]
+    [InlineData("Ch. 4 news", "Ch. 4 news")]
+    [InlineData("Lobby", "Lobby")]
+    public void OrdinaryTitlesAreKept(string title, string expected) => StreamLabels.FromTitle(title).Should().Be(expected);
+
+    [Fact]
+    public void TheOldKeepFollowingChoiceBecomesTheDefaultWhichNowFollows()
+    {
+        ConfigDocument.TryParse("""{"labelMode":2}""", out AppConfig old, out _).Should().BeTrue();
+        old.LabelMode.Should().Be(StreamLabelMode.PageTitle);
+    }
+
     [Theory]
     [InlineData(StreamLabelMode.PageTitle)]
-    [InlineData(StreamLabelMode.FollowPageTitle)]
+    [InlineData(StreamLabelMode.PageTitleNewOnly)]
     public void ALabelTheUserTypedIsNeverReplaced(StreamLabelMode mode)
     {
         (AppConfig c, Guid wall) = Setup(mode);
@@ -74,7 +113,7 @@ public sealed class StreamLabelsTests
     [Fact]
     public void NoChangeReturnsTheSameConfigSoNothingIsSaved()
     {
-        (AppConfig c, Guid wall) = Setup(StreamLabelMode.FollowPageTitle);
+        (AppConfig c, Guid wall) = Setup(StreamLabelMode.PageTitle);
         (c, Guid id, _) = WallLayout.SendToWall(c, Url1, new CellRef(wall, 0), "Back yard");
         StreamLabels.ApplyPageTitle(c, id, "Back yard").Should().BeSameAs(c);
         StreamLabels.ApplyPageTitle(c, id, "  ").Should().BeSameAs(c);
@@ -93,7 +132,6 @@ public sealed class StreamLabelsTests
     [Theory]
     [InlineData(StreamLabelMode.PageTitle)]
     [InlineData(StreamLabelMode.PageTitleNewOnly)]
-    [InlineData(StreamLabelMode.FollowPageTitle)]
     [InlineData(StreamLabelMode.Numbered)]
     public void TheLabelModeAndEditedFlagRoundTrip(StreamLabelMode mode)
     {

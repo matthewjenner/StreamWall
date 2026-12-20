@@ -28,11 +28,11 @@ public sealed class OpenInBrowserDialog : Window
 
         Content = new StackPanel
         {
-            Margin = new Thickness(20),
-            Spacing = 14,
+            Margin = new Thickness(24),
+            Spacing = 16,
             Children =
             {
-                new TextBlock { Text = "Open \"" + label + "\" in a Browser tab:", FontSize = 16, FontWeight = FontWeight.SemiBold, MaxWidth = 460, TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = "Open \"" + label + "\" in a Browser tab:", Classes = { "heading" }, FontSize = 17, MaxWidth = 460, TextWrapping = TextWrapping.Wrap },
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { open, move, cancel } },
             },
         };

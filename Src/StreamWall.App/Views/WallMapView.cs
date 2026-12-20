@@ -16,14 +16,15 @@ public sealed class WallMapView : StackPanel
 {
     public WallMapView(WallMapWall wall, bool pick, Action<WallMapCell> chosen, Action<WallMapCell>? clear = null, CellRef? highlight = null)
     {
-        Spacing = 4;
+        Spacing = 6;
         Children.Add(new TextBlock
         {
             Text = wall.IsOpen ? wall.Name : wall.Name + " (closed)",
             FontWeight = FontWeight.SemiBold,
+            FontSize = 13,
         });
 
-        var grid = new UniformGrid { Rows = wall.Rows, Columns = wall.Columns, Width = 72 * wall.Columns, Height = 46 * wall.Rows };
+        var grid = new UniformGrid { Rows = wall.Rows, Columns = wall.Columns, Width = 84 * wall.Columns, Height = 52 * wall.Rows };
         foreach (WallMapCell cell in wall.Cells)
         {
             var text = new TextBlock
@@ -32,17 +33,21 @@ public sealed class WallMapView : StackPanel
                 TextWrapping = TextWrapping.Wrap,
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 FontSize = 11,
-                Opacity = cell.IsEmpty ? 0.55 : 1,
+                Foreground = Darkroom.Brush(cell.IsEmpty ? "Muted" : "Ink"),
                 // Room for the clear button in the corner.
-                Margin = !pick && !cell.IsEmpty ? new Thickness(0, 12, 0, 0) : default,
+                Margin = !pick && !cell.IsEmpty ? new Thickness(4, 12, 4, 0) : new Thickness(4, 0),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             };
             Control content = text;
             if (!pick && !cell.IsEmpty && clear is not null)
             {
-                var x = new Button { Content = "X", FontSize = 10, Padding = new Thickness(4, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Name = "ClearCell" };
-                ToolTip.SetTip(x, "Clear this cell");
+                Button x = Icons.Button(Icons.Close, "Clear this cell", "ClearCell");
+                x.FontSize = 9;
+                x.Width = 18;
+                x.Height = 16;
+                x.HorizontalAlignment = HorizontalAlignment.Right;
+                x.VerticalAlignment = VerticalAlignment.Top;
                 x.Click += (_, e) => { e.Handled = true; clear(cell); };
                 content = new Panel { Children = { text, x } };
             }
@@ -58,10 +63,11 @@ public sealed class WallMapView : StackPanel
                 IsHitTestVisible = pick || !cell.IsEmpty,
                 // The cell being swapped: marked, not choosable.
                 IsEnabled = cell.Ref != highlight,
-                BorderBrush = cell.Ref == highlight ? Brushes.DodgerBlue : null,
-                BorderThickness = cell.Ref == highlight ? new Thickness(2) : default,
                 Tag = cell,
+                Classes = { "mapcell" },
             };
+            button.Classes.Set("empty", cell.IsEmpty);
+            button.Classes.Set("swapping", cell.Ref == highlight);
             if (pick)
                 button.Click += (_, _) => chosen(cell);
             grid.Children.Add(button);

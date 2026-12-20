@@ -17,7 +17,7 @@ public sealed class PickerWindow : Window
     private readonly Func<WallMap> _addWall;
     private readonly string _what;
     private readonly CellRef? _swapFrom;
-    private readonly StackPanel _root = new() { Margin = new Thickness(20), Spacing = 14 };
+    private readonly StackPanel _root = new() { Margin = new Thickness(24), Spacing = 16 };
     private WallMap _map;
 
     /// <param name="swapFrom">
@@ -60,22 +60,24 @@ public sealed class PickerWindow : Window
         _root.Children.Add(new TextBlock
         {
             Text = _swapFrom is null ? "Send " + _what + " to:" : "Swap " + _what + " with:",
-            FontSize = 16,
-            FontWeight = FontWeight.SemiBold,
+            Classes = { "heading" },
+            FontSize = 17,
+            MaxWidth = 560,
+            TextWrapping = TextWrapping.Wrap,
         });
 
         if (_map.Walls.Count == 0)
         {
-            _root.Children.Add(new TextBlock { Text = "There are no walls yet.", Opacity = 0.7 });
+            _root.Children.Add(new TextBlock { Text = "There are no walls yet.", Classes = { "quiet" } });
             var add = new Button { Content = "Add a 2x2 wall", Name = "AddWallButton" };
             add.Click += (_, _) => { _map = _addWall(); ShowMap(); };
             _root.Children.Add(add);
         }
         else
         {
-            var walls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24 };
+            var walls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
             foreach (WallMapWall wall in _map.Walls)
-                walls.Children.Add(new WallMapView(wall, pick: true, Choose, highlight: _swapFrom));
+                walls.Children.Add(new Border { Classes = { "well" }, Padding = new Thickness(12), Child = new WallMapView(wall, pick: true, Choose, highlight: _swapFrom) });
             _root.Children.Add(walls);
         }
 
@@ -99,11 +101,12 @@ public sealed class PickerWindow : Window
         _root.Children.Add(new TextBlock
         {
             Text = "Replace \"" + cell.Label + "\" in " + _map.Describe(cell.Ref) + "?",
-            FontSize = 16,
+            Classes = { "heading" },
+            FontSize = 17,
             TextWrapping = TextWrapping.Wrap,
             MaxWidth = 420,
         });
-        _root.Children.Add(new TextBlock { Text = "It stays in your stream library.", Opacity = 0.7 });
+        _root.Children.Add(new TextBlock { Text = "It stays in your stream library.", Classes = { "quiet" } });
         var replace = new Button { Content = "Replace", Name = "ReplaceButton", Classes = { "accent" } };
         replace.Click += (_, _) => Close(cell.Ref);
         var back = new Button { Content = "Back", Name = "BackButton" };

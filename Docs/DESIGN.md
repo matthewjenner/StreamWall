@@ -69,7 +69,11 @@ developer or AI assistant sees while working on the app. The repo is public.
     reserved, and titles are trimmed, so changing titles and intermittent
     audio cannot resize anything. Tabs past the window's width scroll sideways
     with the mouse wheel; no scroll bar is shown; the selected tab is always
-    scrolled into view.
+    scrolled into view. **Drag a tab to reorder it** (it moves into the slot
+    under the pointer as you drag, the strip scrolls at either end, and the new
+    order is saved); a press that moves less than a few pixels is a click.
+    A tab's title follows the page's title as it changes (WebView2's title
+    change notification, no polling).
   - **Zoom per site:** Ctrl+wheel, Ctrl+plus/minus or the toolbar's - 100% +
     (click the percentage to reset). The level is remembered per site and
     restored in any tab that opens one of its pages. Settings: **remember zoom
@@ -136,14 +140,18 @@ developer or AI assistant sees while working on the app. The repo is public.
   stream, and "Move to next empty cell" does that in one click. Only the two
   cells reload. This replaces drag-to-swap, which could not cross walls.
 - **Stream labels (Settings).** By default a stream is named after its page's
-  title when it is sent, and a label still "Stream N" takes its page's title
-  the next time its cell loads. Other choices: page title for new streams
-  only; keep following the page title as it changes; or numbered "Stream N".
-  A label typed in the Streams tab is the user's and is never replaced.
+  title and **kept up to date**: each cell is notified when its page's title
+  changes (WebView2's title change event, so nothing polls), and the label
+  follows, including a title that loads late after the site's placeholder and
+  a "Stream N" label. Other choices: the page title when sent, then fixed; or
+  numbered "Stream N". A label typed in the Streams tab is the user's and is
+  never replaced. A "title" that is really an address (WebView2 reports the
+  address until a page has a title) is never used, since labels show unmasked.
 - **Reload all** on the Walls tab reloads every cell, staggered like startup.
 - **Presets.** Save and restore whole arrangements (walls, grids, cell-to-stream
   mapping, volumes). The last-used preset loads on launch.
-- **Control panel.** Tabs, in order: **Browser** (above; the main tab, where
+- **Control panel.** A side rail (Darkroom, below) with the pages, in order:
+  **Browser** (above; the main page, where
   the app opens), **Walls** (the 1-3 walls with their grids, add /
   open / close / remove, monitor and grid size; Start all / Stop all / Reload
   all; master volume and mute; session status), **Streams**
@@ -151,7 +159,7 @@ developer or AI assistant sees while working on the app. The repo is public.
   rename, remove, reorder, paste a URL), **Settings** (stall timeout, presets,
   pseudonyms, Sign out & clear session, which wipes the profile after
   confirmation).
-- **Keep the control panel on top:** a pin button in its header toggles it
+- **Keep the control panel on top:** a pin button at the foot of the rail toggles it
   above every other window, walls included (also in Settings; remembered).
 - **Check for updates:** Settings > Updates shows the version and update
   status, with **Check for updates** (instead of waiting for the hourly check)
@@ -169,7 +177,12 @@ developer or AI assistant sees while working on the app. The repo is public.
   This is how video-only and playback problems get debugged without anyone
   seeing the real page.
 - **Desktop citizen.** System tray with close-to-tray (walls keep running),
-  single instance, About/version, in-app update banner. Dark-first.
+  single instance, About/version, in-app update banner.
+- **Look: Darkroom** (the author's shared look, from Modelr): always dark,
+  one blue (`#2563EB`) for actions and where you are, Inter for text, Space
+  Grotesk for page titles, a side rail instead of tabs, and cards for groups.
+  The streams and web pages are the brightest thing on screen. Tokens and
+  style classes live in `App.axaml`; views built in code use them by name.
 
 ## Known limitations
 

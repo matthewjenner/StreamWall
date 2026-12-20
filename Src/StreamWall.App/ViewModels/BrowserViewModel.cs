@@ -130,6 +130,17 @@ public sealed partial class BrowserViewModel : ObservableObject
     [RelayCommand]
     private void SelectTab(BrowserTabViewModel tab) => SelectedTab = tab;
 
+    /// <summary>Moves a tab to another place in the strip (dragging it), and saves the new order.</summary>
+    public void MoveTab(BrowserTabViewModel tab, int index)
+    {
+        int from = Tabs.IndexOf(tab);
+        int to = Math.Clamp(index, 0, Tabs.Count - 1);
+        if (from < 0 || from == to)
+            return;
+        Tabs.Move(from, to);
+        SaveTabs();
+    }
+
     [RelayCommand]
     private void ZoomIn() => StepZoom(+1);
 

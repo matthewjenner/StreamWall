@@ -45,6 +45,20 @@ public static class BrowserRules
     }
 
     /// <summary>The zoom to apply to a page: its site's saved zoom, 1.0 if none, or null when zoom is not remembered.</summary>
+    /// <summary>
+    /// Dragging a tab: the slot under the pointer, from its distance along the strip
+    /// (<paramref name="x"/>, scrolled content included) and each tab's slot width (tab plus gap; every
+    /// tab is the same width). Before the first tab is 0, past the last is the last.
+    /// </summary>
+    public static int DropIndex(double x, double slot, int count)
+    {
+        if (count <= 0)
+            return 0;
+        if (slot <= 0 || double.IsNaN(x))
+            return 0;
+        return (int)Math.Clamp(Math.Floor(x / slot), 0, count - 1);
+    }
+
     public static double? ZoomFor(AppConfig config, string? url)
     {
         if (!config.Browser.RememberZoom || HostOf(url) is not { } host)

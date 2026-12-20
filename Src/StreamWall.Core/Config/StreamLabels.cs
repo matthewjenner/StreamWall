@@ -6,14 +6,18 @@ namespace StreamWall.Core.Config;
 /// <summary>How streams get their labels (Settings). Stored as a number; unknown values fall back to the default.</summary>
 public enum StreamLabelMode
 {
-    /// <summary>The page's title when sent; a label still "Stream N" takes the title the next time its cell loads (default).</summary>
+    /// <summary>
+    /// Labels the user has not typed follow the page's title: a title that arrives late or changes
+    /// later replaces the one it had when sent, and a "Stream N" label takes it too (default).
+    /// v0.2.3 and earlier kept the title from when the stream was sent, so a page whose real title
+    /// loaded late kept the site's placeholder title; their "keep following" choice (2) is now this.
+    /// </summary>
     PageTitle = 0,
 
-    /// <summary>The page's title when sent; existing labels are left alone.</summary>
+    /// <summary>The page's title when sent, then fixed; existing labels are left alone.</summary>
     PageTitleNewOnly = 1,
 
-    /// <summary>Labels the user has not edited keep following the page's title as it changes.</summary>
-    FollowPageTitle = 2,
+    // 2 was "keep following the page title", now what PageTitle does; a stored 2 normalizes to it.
 
     /// <summary>"Stream 1", "Stream 2", ... (page titles are never used).</summary>
     Numbered = 3,
@@ -27,14 +31,25 @@ public static partial class StreamLabels
 {
     public const int MaxLength = 60;
 
-    /// <summary>A page title as a label: whitespace collapsed, trimmed, shortened; null if blank.</summary>
+    /// <summary>
+    /// A page title as a label: whitespace collapsed, trimmed, shortened. Null if blank or if it looks
+    /// like an address: WebView2 reports the page's address as its title until the page has one, and a
+    /// label is shown unmasked (in Streams, where addresses are hidden).
+    /// </summary>
     public static string? FromTitle(string? title)
     {
         if (string.IsNullOrWhiteSpace(title))
             return null;
         string t = Whitespace().Replace(title, " ").Trim();
+        if (LooksLikeAddress(t))
+            return null;
         return t.Length <= MaxLength ? t : t[..(MaxLength - 3)].TrimEnd() + "...";
     }
+
+    /// <summary>"https://...", "host.tld/path" or "host.tld": one word with a dot or slash, or any scheme.</summary>
+    private static bool LooksLikeAddress(string t) =>
+        t.Contains("://", StringComparison.Ordinal)
+        || (!t.Contains(' ', StringComparison.Ordinal) && (t.Contains('/', StringComparison.Ordinal) || t.Contains('.', StringComparison.Ordinal)));
 
     /// <summary>Whether a label is still a generated "Stream N".</summary>
     public static bool IsNumbered(string? label) => label is not null && Numbered().IsMatch(label);
@@ -54,13 +69,9 @@ public static partial class StreamLabels
         StreamConfig? stream = config.Streams.FirstOrDefault(s => s.Id == streamId);
         if (stream is null || stream.LabelEdited || FromTitle(pageTitle) is not { } title || stream.Label == title)
             return config;
-        bool take = config.LabelMode switch
-        {
-            StreamLabelMode.PageTitle => IsNumbered(stream.Label),
-            StreamLabelMode.FollowPageTitle => true,
-            _ => false,
-        };
-        return take ? WallLayout.UpdateStream(config, streamId, s => s with { Label = title }) : config;
+        return config.LabelMode == StreamLabelMode.PageTitle
+            ? WallLayout.UpdateStream(config, streamId, s => s with { Label = title })
+            : config;
     }
 
     internal static string NextNumbered(IEnumerable<string> taken)

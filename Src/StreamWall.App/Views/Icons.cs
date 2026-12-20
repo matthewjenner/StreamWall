@@ -29,7 +29,13 @@ public static class Icons
     public static readonly string Pin = Glyph(0xE718);
     public static readonly string Pinned = Glyph(0xE840);
 
-    /// <summary>A small, flat icon button with a tooltip (the strip's controls).</summary>
+    // The control panel's rail.
+    public static readonly string Globe = Glyph(0xE774);
+    public static readonly string Walls = Glyph(0xE8A9);
+    public static readonly string Library = Glyph(0xE8F1);
+    public static readonly string Settings = Glyph(0xE713);
+
+    /// <summary>A small, flat icon button with a tooltip (the strip's controls); styled by the "icon" class.</summary>
     public static Button Button(string glyph, string tip, string name) => Style(new Button(), glyph, tip, name);
 
     public static ToggleButton Toggle(string glyph, string tip, string name) => Style(new ToggleButton(), glyph, tip, name);
@@ -41,11 +47,12 @@ public static class Icons
         button.FontSize = 13;
         button.Width = 26;
         button.Height = 22;
+        button.MinHeight = 0;
         button.Padding = new Thickness(0);
         button.Margin = new Thickness(1, 0);
         button.HorizontalContentAlignment = HorizontalAlignment.Center;
         button.VerticalContentAlignment = VerticalAlignment.Center;
-        button.Background = Brushes.Transparent;
+        button.Classes.Add("icon");
         button.Name = name;
         ToolTip.SetTip(button, tip);
         return button;

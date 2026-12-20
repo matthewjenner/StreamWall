@@ -21,11 +21,9 @@ namespace StreamWall.App.Views;
 /// </summary>
 public sealed class CellView : DockPanel
 {
-    private static readonly IBrush StripBackground = new SolidColorBrush(Color.FromRgb(0x14, 0x18, 0x1D));
-
     private readonly WebEnvironment _web;
     private readonly DiagLog _log;
-    private readonly TextBlock _label = new() { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Foreground = Brushes.Gainsboro };
+    private readonly TextBlock _label = new() { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 13 };
     private readonly Avalonia.Controls.Shapes.Ellipse _dot = new() { Width = 8, Height = 8, Margin = new Thickness(6, 0), VerticalAlignment = VerticalAlignment.Center };
     private readonly ToggleButton _mute = Icons.Toggle(Icons.Volume, "Mute", "MuteButton");
     private readonly Slider _volume = new() { Minimum = 0, Maximum = 100, Width = 80, Margin = new Thickness(4, -8, 4, -8), VerticalAlignment = VerticalAlignment.Center, Name = "VolumeSlider" };
@@ -37,7 +35,7 @@ public sealed class CellView : DockPanel
     private readonly TextBlock _placeholder = new()
     {
         Text = "Empty - use Send to wall",
-        Foreground = Brushes.Gray,
+        Foreground = Darkroom.Brush("Muted"),
         HorizontalAlignment = HorizontalAlignment.Center,
         VerticalAlignment = VerticalAlignment.Center,
     };
@@ -64,7 +62,8 @@ public sealed class CellView : DockPanel
         _web = web;
         _log = log;
 
-        var strip = new DockPanel { Height = 28, Background = StripBackground, Margin = new Thickness(0, 0, 0, 1), ClipToBounds = true };
+        _label.Foreground = Darkroom.Brush("Ink");
+        var strip = new DockPanel { Height = 28, Background = Darkroom.Brush("Rail"), Margin = new Thickness(0, 0, 0, 1), ClipToBounds = true };
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         right.Children.Add(_mute);
         right.Children.Add(_volume);
@@ -197,14 +196,13 @@ public sealed class CellView : DockPanel
             _mute.Content = _vm.Muted ? Icons.Mute : Icons.Volume;
             ToolTip.SetTip(_mute, _vm.Muted ? "Unmute" : "Mute");
             _volume.Value = _vm.Volume;
-            _dot.Fill = _vm.Status switch
+            _dot.Fill = Darkroom.Brush(_vm.Status switch
             {
-                "playing" => Brushes.LimeGreen,
-                "waiting" => Brushes.Orange,
-                "error" => Brushes.Red,
-                "no video" => Brushes.SlateGray,
-                _ => Brushes.DimGray,
-            };
+                "playing" => "StatusPlaying",
+                "waiting" => "StatusWaiting",
+                "error" => "StatusError",
+                _ => "StatusIdle",
+            });
             _dot.IsVisible = filled;
             ToolTip.SetTip(_dot, _vm.Status);
         }

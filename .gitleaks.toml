@@ -30,6 +30,8 @@ keywords = ["http", "ws"]
     '''(?i)^(.+\.)?avaloniaui\.net$''',
     '''(?i)^(.+\.)?velopack\.io$''',
     '''(?i)^(.+\.)?w3\.org$''',
+    # The SIL Open Font License's home, named in the bundled font's license (Assets/Fonts).
+    '''(?i)^(.+\.)?sil\.org$''',
   ]
 
 [[allowlists]]

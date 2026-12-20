@@ -73,9 +73,8 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     /// <summary>The Stream labels choices, in display order.</summary>
     public static IReadOnlyList<LabelModeChoice> LabelModes { get; } =
     [
-        new(StreamLabelMode.PageTitle, "Page title (also replaces \"Stream N\" labels)"),
-        new(StreamLabelMode.PageTitleNewOnly, "Page title, new streams only"),
-        new(StreamLabelMode.FollowPageTitle, "Keep following the page title"),
+        new(StreamLabelMode.PageTitle, "Page title, kept up to date as it changes"),
+        new(StreamLabelMode.PageTitleNewOnly, "Page title when sent, then fixed"),
         new(StreamLabelMode.Numbered, "Numbered (Stream 1, Stream 2, ...)"),
     ];
 

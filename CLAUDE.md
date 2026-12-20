@@ -16,9 +16,9 @@ It is **.NET 10 + Avalonia 12**, following Klakr's layout and the standards of
 Updatr and RingView (the newest local apps), released with Velopack from this
 **public** repo. `Docs/workplan.md` has the phases and decisions.
 
-Status: **v0.2.3.** The control panel (Browser with tabs, where it opens /
-Walls / Streams / Settings), 1-3 wall windows, Send to wall with the picker, and the
-demo site work. Next: M4 wall polish, M5 resilience (see `Docs/workplan.md`).
+Status: **v0.2.4.** The control panel (a Darkroom side rail: Browser with
+draggable tabs, where it opens / Walls / Streams / Settings), 1-3 wall windows,
+Send to wall with the picker, and the demo site work. Next: M4 wall polish, M5 resilience (see `Docs/workplan.md`).
 
 ## Privacy (non-negotiable)
 
@@ -79,8 +79,9 @@ Src/StreamWall.Platform/   Windows services. Now: DpapiConfigStore (config.dat, 
                            hygiene. SingleInstance and VelopackUpdater are in.
 Src/StreamWall.App/        Avalonia app -> StreamWall.exe: AppHost (composition root, real or
                            --demo), WallManager + WallWindow + CellView (1-3 walls), the control
-                           panel (MainWindow tabs, BrowserView, PickerWindow incl. swap mode,
-                           WallMapView), Icons (standard glyph buttons for the strip),
+                           panel (MainWindow rail + pages, BrowserView, PickerWindow incl. swap
+                           mode, WallMapView), Icons (standard glyph buttons for the strip),
+                           Darkroom (App.axaml's brushes for code-built views), Assets/Fonts,
                            Web/ (WebEnvironment, ControllerZoom, injected Scripts/, the DemoSite),
                            BrowserTabView (one per tab), OpenInBrowserDialog, Screenshots.
                            Later: tray. Program runs Velopack's hooks and the single-instance guard.
@@ -118,6 +119,10 @@ Directory.Packages.props   Central package versions (check nuget.org before addi
 - **MVVM:** CommunityToolkit.Mvvm (`[ObservableProperty]`, `[RelayCommand]`),
   compiled bindings, ViewModels never reference Views; visual rules live in
   Core (`CellDisplay`), view models stay thin.
+- **Look: Darkroom.** Tokens and style classes live in `App.axaml` (card, well, title,
+  quiet, icon, nav, tab, mapcell); code-built views use classes and `Darkroom.Brush(key)`,
+  never their own colors. Avalonia type selectors match the exact type: style a subclass
+  (`TabHeader : Border`) with `:is(Border).tab`.
 - **Airspace:** native web views draw above Avalonia content, so nothing
   renders over a cell. Per-cell controls live in a strip beside the cell, and
   pointer input (drag-to-swap, double-click expand) happens on the strip.

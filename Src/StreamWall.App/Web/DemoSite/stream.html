@@ -10,6 +10,9 @@
 <script>
   const n = Number(new URLSearchParams(location.search).get('n') || '1');
   document.getElementById('title').textContent = 'Demo stream ' + n;
+  // Like many real sites, the page loads with the site's placeholder title and sets its own later:
+  // Browser tabs and stream labels must follow (v0.2.4).
+  setTimeout(() => { document.title = 'Demo stream ' + n + ' - Live'; }, 1500);
   FakePlayer.mount(document.getElementById('player-host'), { name: 'Demo stream ' + n, hue: (n * 57) % 360 });
   const chat = document.getElementById('chat');
   setInterval(() => {

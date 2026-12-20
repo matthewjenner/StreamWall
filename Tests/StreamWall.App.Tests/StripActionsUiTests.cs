@@ -31,8 +31,7 @@ public sealed class StripActionsUiTests
     [Theory]
     [InlineData(0, StreamLabelMode.PageTitle)]
     [InlineData(1, StreamLabelMode.PageTitleNewOnly)]
-    [InlineData(2, StreamLabelMode.FollowPageTitle)]
-    [InlineData(3, StreamLabelMode.Numbered)]
+    [InlineData(2, StreamLabelMode.Numbered)]
     public Task EveryStreamLabelsChoiceIsSaved(int index, StreamLabelMode expected) => TestApp.Run(() =>
     {
         using UiHarness ui = UiHarness.Start(new AppConfig());
@@ -44,8 +43,8 @@ public sealed class StripActionsUiTests
     [Fact]
     public Task TheSettingsBoxShowsTheSavedLabelMode() => TestApp.Run(() =>
     {
-        using UiHarness ui = UiHarness.Start(new AppConfig { LabelMode = StreamLabelMode.FollowPageTitle });
-        ui.ViewModel.Settings.LabelMode.Mode.Should().Be(StreamLabelMode.FollowPageTitle);
+        using UiHarness ui = UiHarness.Start(new AppConfig { LabelMode = StreamLabelMode.PageTitleNewOnly });
+        ui.ViewModel.Settings.LabelMode.Mode.Should().Be(StreamLabelMode.PageTitleNewOnly);
     });
 
     [Fact]

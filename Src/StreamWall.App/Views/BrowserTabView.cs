@@ -31,7 +31,7 @@ public sealed class BrowserTabView : Panel
     {
         _tab = tab;
         _browser = browser;
-        Background = Brushes.White;
+        Background = Brushes.Transparent;
         tab.PropertyChanged += OnTabChanged;
         tab.ZoomRequested += SetZoom;
     }

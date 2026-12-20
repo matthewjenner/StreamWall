@@ -263,6 +263,30 @@ With streams configured in the app by the user:
 
 ### Decisions log
 
+- **2026-12-20** - v0.2.4 from using v0.2.3:
+  - **Stream labels follow the page title by default.** Reported as a bug: a label kept the
+    title from when the stream was sent, so a page whose real title loaded late (after the site's
+    placeholder) or changed later showed the stale one. The title change notification was already
+    there (`DocumentTitleChanged` in cells and tabs, no polling needed); the default mode just
+    ignored it once a label was not "Stream N". Now the default follows every change, "page title
+    when sent, then fixed" stays for those who want stable labels, and the old "keep following"
+    choice (stored as 2) normalizes to the default, which is what it did. Address-shaped titles
+    (WebView2 reports the address until a page has a title) are never taken, since labels show
+    unmasked. Verified on WebView2 with the demo: `stream.html` now sets its title 1.5 s late, and
+    `--demo --screenshot` reports tabs and labels with the late title.
+  - **Browser tabs reorder by dragging** (`BrowserRules.DropIndex`, `BrowserViewModel.MoveTab`):
+    live, into the slot under the pointer, saved as it moves. The pointer is held by the strip's
+    scroller, which never moves, and headers are moved rather than re-added, so the drag survives
+    the reorder. Found by a test: Avalonia type selectors match the exact type, so styles for the
+    `TabHeader : Border` subclass need `:is(Border).tab`.
+  - **Design pass: Darkroom** (the author's look, `~/.claude/stack/dotnet.md`, tokens from
+    Modelr): Inter (Avalonia.Fonts.Inter) and Space Grotesk (bundled, OFL), a side rail instead of
+    header tabs, page titles, cards and grouped settings, the Browser's selected tab joining its
+    toolbar card, Darkroom colors on cell strips, wall maps, the picker and dialogs. `--demo
+    --screenshot` now also captures the Streams and Settings pages.
+  - Packages bumped to the latest stable on the .NET 10 LTS line: Avalonia 12.2.2, WebView2
+    1.0.4402.50, ProtectedData 10.0.16 (11.x skipped on purpose); the rest were already latest.
+
 - **2026-12-06** - v0.2.3 from using v0.2.2: the **Browser tab comes first** and the control panel
   opens on it (user: the Browser is the main focus; Walls was the old start tab). Packages bumped to
   the latest stable on the .NET 10 LTS line (Avalonia 12.2.1, WebView2 1.0.4370.26, xunit.v3 4.0.4,

@@ -186,4 +186,22 @@ public sealed class BrowserRulesTests
         ConfigDocument.TryParse("""{"openInBrowser":7}""", out AppConfig c, out _).Should().BeTrue();
         c.OpenInBrowser.Should().Be(OpenInBrowserMode.KeepOnWall);
     }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(161, 0)]
+    [InlineData(162, 1)]
+    [InlineData(500, 3)]
+    [InlineData(5000, 3)]   // past the last tab: the last slot
+    [InlineData(-40, 0)]    // before the first: the first slot
+    public void ADraggedTabDropsIntoTheSlotUnderThePointer(double x, int expected) =>
+        BrowserRules.DropIndex(x, slot: 162, count: 4).Should().Be(expected);
+
+    [Fact]
+    public void DropIndexIsSafeWithNoTabsOrNoWidth()
+    {
+        BrowserRules.DropIndex(100, 162, 0).Should().Be(0);
+        BrowserRules.DropIndex(100, 0, 3).Should().Be(0);
+        BrowserRules.DropIndex(double.NaN, 162, 3).Should().Be(0);
+    }
 }

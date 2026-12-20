@@ -2,17 +2,205 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="StreamWall.App.App"
              RequestedThemeVariant="Dark">
-    <!-- Dark-first (Docs/DESIGN.md). -->
+    <!--
+        Darkroom (the author's look, from Modelr, 2026-12-17): a dark studio where the work - here the
+        web pages and streams - is the brightest thing on screen. One blue for actions and where you
+        are, Inter for text, Space Grotesk for titles, a side rail instead of tabs. Code-built views
+        use these classes and brushes by name, so this file is the one place the look lives.
+    -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <Color x:Key="SystemAccentColor">#2563EB</Color>
+                    <Color x:Key="SystemAccentColorLight1">#3B76F0</Color>
+                    <Color x:Key="SystemAccentColorLight2">#6E9CF5</Color>
+                    <Color x:Key="SystemAccentColorLight3">#A3C1FA</Color>
+                    <Color x:Key="SystemAccentColorDark1">#1D4FC4</Color>
+                    <Color x:Key="SystemAccentColorDark2">#173FA0</Color>
+                    <Color x:Key="SystemAccentColorDark3">#11307B</Color>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <SolidColorBrush x:Key="Ground" Color="#111214" />
+            <SolidColorBrush x:Key="Rail" Color="#16171A" />
+            <SolidColorBrush x:Key="Panel" Color="#1A1B1F" />
+            <SolidColorBrush x:Key="Raised" Color="#24262B" />
+            <SolidColorBrush x:Key="Line" Color="#2A2C31" />
+            <SolidColorBrush x:Key="Ink" Color="#ECEAE6" />
+            <SolidColorBrush x:Key="Muted" Color="#A3A19C" />
+            <SolidColorBrush x:Key="Accent" Color="#2563EB" />
+            <SolidColorBrush x:Key="AccentText" Color="#8DB2FF" />
+            <!-- A cell's status dot. -->
+            <SolidColorBrush x:Key="StatusPlaying" Color="#22C55E" />
+            <SolidColorBrush x:Key="StatusWaiting" Color="#F59E0B" />
+            <SolidColorBrush x:Key="StatusError" Color="#EF4444" />
+            <SolidColorBrush x:Key="StatusIdle" Color="#6B6E76" />
+            <FontFamily x:Key="Display">avares://StreamWall/Assets/Fonts#Space Grotesk</FontFamily>
+            <SolidColorBrush x:Key="TextControlBackground" Color="#111214" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#15161A" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#111214" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#33353B" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#45474E" />
+        </ResourceDictionary>
+    </Application.Resources>
     <Application.Styles>
         <FluentTheme />
-        <!-- Control panel tab buttons: quiet until selected. -->
-        <Style Selector="Button.tab">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Padding" Value="14,6" />
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{StaticResource Ground}" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
         </Style>
-        <Style Selector="Button.tab.selected">
-            <Setter Property="Background" Value="{DynamicResource SystemAccentColor}" />
+
+        <!-- Type -->
+        <Style Selector="TextBlock.title">
+            <Setter Property="FontFamily" Value="{StaticResource Display}" />
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="LetterSpacing" Value="-0.4" />
+        </Style>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="0.8" />
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        </Style>
+        <Style Selector="TextBlock.quiet">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.problem">
+            <Setter Property="Foreground" Value="#FF9B85" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, monospace" />
+        </Style>
+
+        <!-- Surfaces -->
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{StaticResource Panel}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="18" />
+        </Style>
+        <Style Selector="Border.well">
+            <Setter Property="Background" Value="{StaticResource Rail}" />
+            <Setter Property="BorderBrush" Value="#24262B" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+        <Style Selector="Border.info">
+            <Setter Property="Background" Value="#16284A" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+
+        <!-- Controls -->
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="#3A3C42" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Button.accent">
+            <Setter Property="Padding" Value="18,0" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.plain">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="8,0" />
+        </Style>
+        <Style Selector="TextBox, ComboBox, NumericUpDown">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="MinHeight" Value="36" />
+        </Style>
+
+        <!-- Small glyph buttons (Icons): cell strips, the Browser's toolbar and tabs. -->
+        <Style Selector=":is(Button).icon">
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        </Style>
+        <Style Selector=":is(Button).icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#33353B" />
+        </Style>
+        <Style Selector=":is(Button).icon:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+
+        <!-- The control panel's rail. -->
+        <Style Selector="Button.nav">
+            <Setter Property="Height" Value="42" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="Foreground" Value="#C9C7C2" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource Raised}" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        </Style>
+        <Style Selector="Button.nav.selected">
+            <Setter Property="Background" Value="{StaticResource Accent}" />
             <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.nav.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#3B76F0" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <!-- Browser tabs: the selected one joins the toolbar card below it. -->
+        <Style Selector=":is(Border).tab">
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="6,0,4,0" />
+            <Setter Property="CornerRadius" Value="10,10,0,0" />
+            <!-- Inactive tabs: a shade above the ground, so each reads as a tab. -->
+            <Setter Property="Background" Value="#141518" />
+        </Style>
+        <Style Selector=":is(Border).tab:pointerover">
+            <Setter Property="Background" Value="#1C1D21" />
+        </Style>
+        <Style Selector=":is(Border).tab.selected">
+            <Setter Property="Background" Value="{StaticResource Panel}" />
+        </Style>
+        <Style Selector=":is(Border).tab.dragging">
+            <Setter Property="Background" Value="{StaticResource Raised}" />
+            <Setter Property="Opacity" Value="0.9" />
+        </Style>
+        <Style Selector=":is(Border).tab TextBlock.tabtitle">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        </Style>
+        <Style Selector=":is(Border).tab.selected TextBlock.tabtitle">
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        </Style>
+
+        <!-- Wall maps (Walls tab and the picker). -->
+        <Style Selector="Button.mapcell">
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="{StaticResource Raised}" />
+            <Setter Property="BorderBrush" Value="#34363C" />
+        </Style>
+        <Style Selector="Button.mapcell.empty">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+        </Style>
+        <Style Selector="Button.mapcell.swapping">
+            <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+            <Setter Property="BorderThickness" Value="2" />
         </Style>
     </Application.Styles>
 </Application>

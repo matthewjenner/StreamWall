@@ -11,7 +11,7 @@ namespace StreamWall.App.Services;
 
 /// <summary>
 /// <c>--demo --screenshot &lt;folder&gt;</c>: drives the demo app through Send to wall and saves PNGs
-/// of the Walls tab, the Browser page and every cell, then quits. How the UI is reviewed without
+/// of the Walls, Streams and Settings pages, the Browser page and every cell, then quits. How the UI is reviewed without
 /// ever capturing the real wall (CLAUDE.md). Demo only.
 /// </summary>
 internal static class Screenshots
@@ -58,6 +58,10 @@ internal static class Screenshots
             }
             await Delay(7000);
 
+            // Late titles (stream.html sets its own 1.5 s after loading): tabs and labels follow.
+            report.Add("titles: tabs " + string.Join(" | ", vm.Browser.Tabs.Select(t => t.Title)));
+            report.Add("titles: labels " + string.Join(" | ", host.Config.Streams.Select(s => s.Label)));
+
             if (window.GetVisualDescendants().OfType<BrowserView>().FirstOrDefault() is { } browser)
                 report.Add("browser: " + await Save(folder, "browser.png", browser.CaptureAsync));
             SaveRendered(window, Path.Combine(folder, "browser-tab.png"));
@@ -81,6 +85,14 @@ internal static class Screenshots
             await Delay(500);
             SaveRendered(window, Path.Combine(folder, "walls-tab.png"));
             report.Add("walls-tab.png: saved");
+            vm.SelectedTab = ControlPanelTab.Streams;
+            await Delay(500);
+            SaveRendered(window, Path.Combine(folder, "streams-tab.png"));
+            report.Add("streams-tab.png: saved");
+            vm.SelectedTab = ControlPanelTab.Settings;
+            await Delay(500);
+            SaveRendered(window, Path.Combine(folder, "settings-tab.png"));
+            report.Add("settings-tab.png: saved");
         }
         catch (Exception ex)
         {
