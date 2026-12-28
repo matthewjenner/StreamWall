@@ -26,8 +26,21 @@ public sealed partial class BrowserTabViewModel(string url) : ObservableObject
     [ObservableProperty]
     private bool _isPlayingAudio;
 
+    /// <summary>The user muted this tab.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSilent))]
     private bool _isMuted;
+
+    /// <summary>
+    /// The tab has been switched to at least once. Until then it makes no sound: a tab opened from a
+    /// link loads in the background but only plays aloud once visited, and goes on after that.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSilent))]
+    private bool _isVisited;
+
+    /// <summary>What the web view follows: muted by the user, or not visited yet.</summary>
+    public bool IsSilent => IsMuted || !IsVisited;
 
     [ObservableProperty]
     private bool _canGoBack;
@@ -41,6 +54,12 @@ public sealed partial class BrowserTabViewModel(string url) : ObservableObject
 
     [ObservableProperty]
     private bool _isSelected;
+
+    partial void OnIsSelectedChanged(bool value)
+    {
+        if (value)
+            IsVisited = true;
+    }
 
     /// <summary>Load in the background now (a tab opened from a link), rather than when first shown.</summary>
     public bool LoadNow { get; init; }

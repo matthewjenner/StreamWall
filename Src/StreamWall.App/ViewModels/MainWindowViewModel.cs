@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using StreamWall.App.Services;
 using StreamWall.Core.Config;
 using StreamWall.Core.Presentation;
+using StreamWall.Core.Vpn;
 
 namespace StreamWall.App.ViewModels;
 
@@ -27,6 +28,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Title = host.Demo ? "StreamWall (demo)" : host.Dev ? "StreamWall (dev)" : "StreamWall";
         Version = "v" + AppHost.Version + (host.Dev ? " dev" : "");
         host.UpdateChanged += s => Banner = UpdateBanner.From(s);
+        host.Vpn.Changed += ShowVpn;
+        ShowVpn();
         host.OpenInBrowserRequested += OpenInBrowser;
         Walls = new WallsPageViewModel(host);
         Streams = new StreamsPageViewModel(host, (url, what) => SendToWallAsync(url, what));
@@ -66,6 +69,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>Restart into a downloaded update now (otherwise it installs on quit).</summary>
     [RelayCommand]
     private void InstallUpdate() => _host.Updates.Install();
+
+    /// <summary>ExpressVPN: the rail's status line and the banner (hidden while the setting is off).</summary>
+    [ObservableProperty]
+    private VpnDisplay _vpn = VpnDisplay.From(new VpnState(VpnStatus.Off), holdsPages: false);
+
+    private void ShowVpn() => Vpn = VpnDisplay.From(_host.Vpn.State, _host.Vpn.HoldsPages);
+
+    [RelayCommand]
+    private void RetryVpn() => _host.Vpn.Retry();
+
+    [RelayCommand]
+    private void LoadPagesAnyway() => _host.Vpn.LoadPagesAnyway();
 
     /// <summary>The header's pin: keep the control panel above other windows, walls included.</summary>
     [ObservableProperty]

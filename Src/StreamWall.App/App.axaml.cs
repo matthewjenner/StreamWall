@@ -32,7 +32,11 @@ public sealed partial class App : Application
                 AppConfig demo = AppHost.DemoConfig();
                 seed = demo with { Walls = [.. demo.Walls.Select(w => w with { Fullscreen = false })] };
             }
-            AppHost host = AppArgs.Demo ? AppHost.CreateDemo(seed) : AppHost.CreateReal(dev: Program.IsDevCopy);
+            var demoVpn = new DemoVpnClient();
+            // A screenshot run shows the VPN status too (a pretend VPN: demo never touches the real one).
+            if (seed is not null)
+                seed = seed with { Vpn = new VpnConfig { AutoConnect = true } };
+            AppHost host = AppArgs.Demo ? AppHost.CreateDemo(seed, demoVpn) : AppHost.CreateReal(dev: Program.IsDevCopy);
             _host = host;
             WallManager walls = new(host)
             {
@@ -53,7 +57,7 @@ public sealed partial class App : Application
             };
             desktop.MainWindow = window;
             if (AppArgs.ScreenshotFolder is { } folder)
-                window.Opened += (_, _) => _ = Screenshots.RunAsync(window, viewModel, host, walls, folder, () => desktop.Shutdown());
+                window.Opened += (_, _) => _ = Screenshots.RunAsync(window, viewModel, host, demoVpn, walls, folder, () => desktop.Shutdown());
             Shutdown.Wire(window, walls, host);
 
             // A second launch asks this one to show its control panel.

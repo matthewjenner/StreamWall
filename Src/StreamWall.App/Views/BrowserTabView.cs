@@ -34,6 +34,7 @@ public sealed class BrowserTabView : Panel
         Background = Brushes.Transparent;
         tab.PropertyChanged += OnTabChanged;
         tab.ZoomRequested += SetZoom;
+        browser.Web.HeldChanged += OnHeldChanged;
     }
 
     public BrowserTabViewModel Tab => _tab;
@@ -56,17 +57,18 @@ public sealed class BrowserTabView : Panel
     public void EnsureCreated()
     {
         _wanted = true;
-        if (_view is not null || _closed || VisualRoot is null || !_browser.Web.Enabled)
+        if (_view is not null || _closed || VisualRoot is null || !_browser.Web.Enabled || _browser.Web.Held)
             return;
         var view = new NativeWebView();
         _view = view;
         _browser.Web.Attach(view, (core, controller) =>
         {
-            if (_closed)
+            // Closed, or taken down for the VPN, while it was starting.
+            if (_closed || _view != view)
                 return Task.CompletedTask;
             _core = core;
             _zoom = new ControllerZoom(controller, OnZoomChanged);
-            core.IsMuted = _tab.IsMuted;
+            core.IsMuted = _tab.IsSilent;
             core.NewWindowRequested += (_, a) =>
             {
                 a.Handled = true;
@@ -122,11 +124,27 @@ public sealed class BrowserTabView : Panel
         _closed = true;
         _tab.PropertyChanged -= OnTabChanged;
         _tab.ZoomRequested -= SetZoom;
+        _browser.Web.HeldChanged -= OnHeldChanged;
+        Unload();
+    }
+
+    private void Unload()
+    {
         _zoom?.Dispose();
         _zoom = null;
         _core = null;
         Children.Clear();
         _view = null;
+        _tab.IsPlayingAudio = _tab.CanGoBack = _tab.CanGoForward = false;
+    }
+
+    /// <summary>Held (the VPN is not up): the page goes. Released: it loads again where it was.</summary>
+    private void OnHeldChanged(bool held)
+    {
+        if (held)
+            Unload();
+        else if (_wanted)
+            EnsureCreated();
     }
 
     private void OnSource(string url)
@@ -150,13 +168,16 @@ public sealed class BrowserTabView : Panel
             _zoom.Factor = factor;
     }
 
+    /// <summary>Screenshot mode: whether the web view itself is muted (null before it exists).</summary>
+    internal bool? IsWebViewMuted => _core?.IsMuted;
+
     /// <summary>Screenshot mode: the controller's zoom right now (null before the web view exists).</summary>
     internal double? ZoomFactor => _zoom?.Factor;
 
     private void OnTabChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(BrowserTabViewModel.IsMuted) && _core is not null)
-            _core.IsMuted = _tab.IsMuted;
+        if (e.PropertyName == nameof(BrowserTabViewModel.IsSilent) && _core is not null)
+            _core.IsMuted = _tab.IsSilent;
     }
 
     /// <summary>"Open link in new window" becomes "Open link in new tab" (same place in the menu).</summary>

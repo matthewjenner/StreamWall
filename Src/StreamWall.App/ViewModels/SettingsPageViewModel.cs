@@ -110,6 +110,29 @@ public sealed partial class SettingsPageViewModel : ObservableObject
             _host.Update(c => c with { RememberControlPanel = value });
     }
 
+    // ---- ExpressVPN ----
+
+    [ObservableProperty]
+    private bool _vpnAutoConnect;
+
+    [ObservableProperty]
+    private bool _vpnHoldPages = true;
+
+    [ObservableProperty]
+    private bool _vpnDisconnectOnExit = true;
+
+    partial void OnVpnAutoConnectChanged(bool value) => ChangeVpn(v => v with { AutoConnect = value });
+
+    partial void OnVpnHoldPagesChanged(bool value) => ChangeVpn(v => v with { HoldPages = value });
+
+    partial void OnVpnDisconnectOnExitChanged(bool value) => ChangeVpn(v => v with { DisconnectOnExit = value });
+
+    private void ChangeVpn(Func<VpnConfig, VpnConfig> change)
+    {
+        if (!_applying)
+            _host.Update(c => c with { Vpn = change(c.Vpn) });
+    }
+
     [ObservableProperty]
     private bool _focusNewTabs;
 
@@ -179,6 +202,9 @@ public sealed partial class SettingsPageViewModel : ObservableObject
             RestoreTabs = config.Browser.RestoreTabs;
             RememberControlPanel = config.RememberControlPanel;
             ControlPanelOnTop = config.ControlPanelOnTop;
+            VpnAutoConnect = config.Vpn.AutoConnect;
+            VpnHoldPages = config.Vpn.HoldPages;
+            VpnDisconnectOnExit = config.Vpn.DisconnectOnExit;
             TabWidth = config.Browser.TabWidth;
             FocusNewTabs = config.Browser.FocusNewTabs;
             RememberZoom = config.Browser.RememberZoom;

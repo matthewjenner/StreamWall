@@ -21,6 +21,9 @@ namespace StreamWall.App.Views;
 /// </summary>
 public sealed class CellView : DockPanel
 {
+    private const string EmptyText = "Empty - use Send to wall";
+    private const string HeldText = "Waiting for the VPN";
+
     private readonly WebEnvironment _web;
     private readonly DiagLog _log;
     private readonly TextBlock _label = new() { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 13 };
@@ -31,10 +34,11 @@ public sealed class CellView : DockPanel
     private readonly Button _swap = Icons.Button(Icons.Swap, "Swap with another cell", "SwapButton");
     private readonly Button _openInBrowser = Icons.Button(Icons.OpenInNew, "Open in a Browser tab", "OpenInBrowserButton");
     private readonly Button _clear = Icons.Button(Icons.Close, "Clear cell (stays in your library)", "ClearButton");
+    private const string HeldStatus = "waiting for the VPN";
     private readonly Panel _body = new() { Background = Brushes.Black };
     private readonly TextBlock _placeholder = new()
     {
-        Text = "Empty - use Send to wall",
+        Text = EmptyText,
         Foreground = Darkroom.Brush("Muted"),
         HorizontalAlignment = HorizontalAlignment.Center,
         VerticalAlignment = VerticalAlignment.Center,
@@ -122,6 +126,7 @@ public sealed class CellView : DockPanel
     {
         base.OnAttachedToVisualTree(e);
         _statusTimer.Start();
+        _web.HeldChanged += OnHeldChanged;
         if (!_started)
         {
             _started = true;
@@ -137,8 +142,18 @@ public sealed class CellView : DockPanel
     {
         base.OnDetachedFromVisualTree(e);
         _statusTimer.Stop();
+        _web.HeldChanged -= OnHeldChanged;
         RemoveWebView();
         _started = false;
+    }
+
+    /// <summary>Held (the VPN is not up): the page goes at once. Released: cells start again, staggered.</summary>
+    private void OnHeldChanged(bool held)
+    {
+        if (held)
+            Recreate();
+        else
+            OnReloadRequested(_vm?.StartDelay ?? TimeSpan.Zero);
     }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
@@ -215,6 +230,13 @@ public sealed class CellView : DockPanel
     private void Recreate()
     {
         RemoveWebView();
+        bool waiting = _web.Held && _vm?.Url is not null;
+        _placeholder.Text = waiting ? HeldText : EmptyText;
+        if (waiting)
+        {
+            _vm!.Status = HeldStatus;
+            return;
+        }
         if (_vm?.Url is not { } url || VisualRoot is null || !_web.Enabled)
             return;
 
@@ -346,7 +368,7 @@ public sealed class CellView : DockPanel
 
     private void UpdateStatus()
     {
-        if (_vm is null || _vm.IsEmpty || _vm.Status == "error")
+        if (_vm is null || _vm.IsEmpty || _web.Held || _vm.Status == "error")
             return;
         DateTime now = DateTime.UtcNow;
         string status = now - _lastAdvance < TimeSpan.FromSeconds(3) ? "playing"

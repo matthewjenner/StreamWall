@@ -145,6 +145,26 @@ Embedded resources in `StreamWall.App`, plain JavaScript, idempotent:
   `UrlAllowlistConventionTests` applies the same allowlist in `dotnet test`.
   `.gitignore` covers app data, WebView2 profiles and build output.
 
+## ExpressVPN
+
+`VpnService` (Core, over an `IVpnClient` seam) decides when to connect and
+whether pages may load; `ExpressVpnClient` (Platform) runs ExpressVPN's own
+`expressvpnctl.exe`. `AppHost` applies the setting before it announces the
+config, so pages are held before any wall or tab can create a web view, and
+`WebEnvironment.Held` is what the views follow.
+
+- `monitor connectionstate` streams the state (one long-lived process, no
+  polling: every call also writes to ExpressVPN's log). `connect` needs
+  ExpressVPN's app running, so it is started first and early refusals retried.
+- Checked against 14.3.1: reading needs no admin rights. `set split-app` does,
+  and offers only `bypass` and `remove`, so StreamWall cannot manage rules.
+- Why a StreamWall rule does not cover its pages: they come from
+  `msedgewebview2.exe`. ExpressVPN extends a rule to child processes only when
+  they share the parent's code signer, and StreamWall is unsigned (its log says
+  "No signed apps in VpnOnly list, do not need to monitor processes").
+- The tool's output is never logged (it can name locations and addresses).
+- Demo mode and tests use `DemoVpnClient`, never the real VPN.
+
 ## Demo mode
 
 `--demo` serves a fake site from embedded files through a WebView2 virtual

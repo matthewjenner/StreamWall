@@ -92,6 +92,16 @@ public sealed class DiagLog(IDiagSink sink, LogRedactor redactor)
 
     public void UpdateInstalling(string version) => Emit(DiagLevel.Info, "Updates", "restarting to install update v" + version);
 
+    // VPN: states and our own messages only, never the VPN tool's output (it can name locations and addresses).
+
+    public void VpnChanged(string state) => Emit(DiagLevel.Info, "Vpn", "state: " + state);
+
+    public void VpnOverridden() => Emit(DiagLevel.Warn, "Vpn", "the user let pages load without the VPN");
+
+    public void VpnDisconnectedOnQuit() => Emit(DiagLevel.Info, "Vpn", "disconnected on quit");
+
+    public void VpnFailed(string what, Exception error) => Emit(DiagLevel.Warn, "Vpn", what + " failed: " + error.Message);
+
     public void WebViewUnavailable(Exception error) => Emit(DiagLevel.Error, "Web", "web view could not start: " + error.Message);
 
 

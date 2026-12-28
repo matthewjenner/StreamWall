@@ -4,6 +4,7 @@ using StreamWall.Core.Config;
 using StreamWall.Core.Diagnostics;
 using StreamWall.Core.Presentation;
 using StreamWall.Core.Updates;
+using StreamWall.Core.Vpn;
 using StreamWall.Platform;
 
 namespace StreamWall.App.Services;
@@ -21,7 +22,7 @@ public sealed class AppHost : IDisposable
     private CancellationTokenSource? _pendingSave;
     private Task _saving = Task.CompletedTask;
 
-    private AppHost(IConfigStore store, IDiagSink sink, WebEnvironment web, IUpdater updater, bool demo, bool dev, IDisposable? ownedSink)
+    private AppHost(IConfigStore store, IDiagSink sink, WebEnvironment web, IUpdater updater, IVpnClient vpn, bool demo, bool dev, IDisposable? ownedSink)
     {
         Demo = demo;
         Dev = dev;
@@ -34,6 +35,8 @@ public sealed class AppHost : IDisposable
         Repository = new ConfigRepository(store, Log);
         Updates = new UpdateService(updater, TimeProvider.System, Log);
         Updates.StateChanged += s => UpdateChanged?.Invoke(s);
+        Vpn = new VpnService(vpn, TimeProvider.System, Log);
+        Vpn.Changed += () => Web.Held = Vpn.HoldsPages;
     }
 
     /// <summary>
@@ -45,15 +48,15 @@ public sealed class AppHost : IDisposable
         AppPaths paths = AppPaths.ForCurrentUser(dev);
         var sink = new FileDiagSink(paths.Logs);
         return new AppHost(new DpapiConfigStore(paths.Config), sink, new WebEnvironment(paths.WebView, demo: false),
-            new VelopackUpdater(), demo: false, dev: dev, ownedSink: sink);
+            new VelopackUpdater(), new ExpressVpnClient(), demo: false, dev: dev, ownedSink: sink);
     }
 
     /// <summary>Memory-only config and log; the demo site; a demo-only WebView2 profile, never the real one.</summary>
-    public static AppHost CreateDemo(AppConfig? seed = null)
+    public static AppHost CreateDemo(AppConfig? seed = null, IVpnClient? vpn = null)
     {
         string demoProfile = AppPaths.DemoWebView;
         return new AppHost(new MemoryConfigStore(ConfigDocument.Serialize(seed ?? DemoConfig())), new MemoryDiagSink(),
-            new WebEnvironment(demoProfile, demo: true), new NotInstalled(), demo: true, dev: false, ownedSink: null);
+            new WebEnvironment(demoProfile, demo: true), new NotInstalled(), vpn ?? new DemoVpnClient(), demo: true, dev: false, ownedSink: null);
     }
 
     public bool Demo { get; }
@@ -65,6 +68,9 @@ public sealed class AppHost : IDisposable
     public UpdateService Updates { get; }
 
     public event Action<UpdateState>? UpdateChanged;
+
+    /// <summary>ExpressVPN with StreamWall (Settings); holds every page while it has to.</summary>
+    public VpnService Vpn { get; }
 
     public DiagLog Log { get; }
 
@@ -109,6 +115,8 @@ public sealed class AppHost : IDisposable
         Log.AppStarted(Version, Demo);
         Config = await Repository.LoadAsync();
         IsLoaded = true;
+        // Before the walls and tabs hear about the config: no page may start ahead of the VPN.
+        Vpn.Apply(Config.Vpn);
         ConfigChanged?.Invoke(Config);
         // On the UI thread, so the update schedule posts back here.
         Updates.Start();
@@ -126,6 +134,7 @@ public sealed class AppHost : IDisposable
             return;
         Config = ConfigRules.Normalize(changed);
         Repository.Register(Config);
+        Vpn.Apply(Config.Vpn);
         ConfigChanged?.Invoke(Config);
         ScheduleSave();
     }
@@ -231,6 +240,7 @@ public sealed class AppHost : IDisposable
 
     public void Dispose()
     {
+        Vpn.Dispose();
         Updates.Dispose();
         _ownedSink?.Dispose();
     }

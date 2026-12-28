@@ -61,7 +61,9 @@ developer or AI assistant sees while working on the app. The repo is public.
     opens one. Middle-click, Ctrl+click and new-window links open a tab, and
     the right-click menu offers "Open link in new tab". Background tabs keep
     running, so several streams can play in tabs (some sites pause hidden
-    video). Closing the last tab leaves a fresh one. Settings: **reopen all
+    video). A tab opened from a link loads in the background but stays silent
+    until it is first switched to; then its sound comes on by itself and stays
+    on when you leave, unless you mute it. Closing the last tab leaves a fresh one. Settings: **reopen all
     tabs on launch** (default) or start with one tab at the last page;
     **tabs from links load in the background** (default) or come to the front.
     Tabs never move under the mouse: every tab has the same fixed width
@@ -159,6 +161,22 @@ developer or AI assistant sees while working on the app. The repo is public.
   rename, remove, reorder, paste a URL), **Settings** (stall timeout, presets,
   pseudonyms, Sign out & clear session, which wipes the profile after
   confirmation).
+- **ExpressVPN** (Settings, default off). StreamWall can connect the installed
+  ExpressVPN app when it opens, at whatever location and protocol ExpressVPN
+  has selected. The rail shows the VPN's status on every page, and a banner
+  explains anything that needs attention (not installed, not signed in, could
+  not connect, disconnected) with **Retry** or **Connect**.
+  - **Load pages only while connected** (default on): no web view exists until
+    ExpressVPN reports "Connected", and every one is removed the moment it
+    reports anything else, then loads again on reconnect. This includes "not
+    installed" and "not responding", so an unknown state never leaks. **Load
+    pages without VPN** in the banner overrides it until the next connection.
+  - **Disconnect on quit** (default on) only undoes a connection StreamWall
+    made, after its pages are gone. "Restart and install" skips this.
+  - It connects once per launch. A VPN the user disconnects stays disconnected.
+  - The VPN carries whatever ExpressVPN is set to carry. A split-tunnel rule for
+    StreamWall alone does **not** cover its pages (see TECHARCH), so "All Other
+    Apps" must stay on "Use VPN".
 - **Keep the control panel on top:** a pin button at the foot of the rail toggles it
   above every other window, walls included (also in Settings; remembered).
 - **Check for updates:** Settings > Updates shows the version and update
@@ -192,6 +210,9 @@ developer or AI assistant sees while working on the app. The repo is public.
   that.
 - Activity outside the app (DNS cache, network equipment) is out of scope for
   the privacy model.
+
+- The VPN hold reacts to ExpressVPN's own status report, so traffic in the
+  moment before a drop is reported is up to ExpressVPN's Network Lock.
 
 ## Negative effects considered
 

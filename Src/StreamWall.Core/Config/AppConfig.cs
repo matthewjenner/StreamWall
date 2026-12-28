@@ -35,6 +35,9 @@ public sealed record AppConfig
     /// <summary>What a cell's "Open in Browser" button does with the cell (Settings).</summary>
     public OpenInBrowserMode OpenInBrowser { get; init; } = OpenInBrowserMode.KeepOnWall;
 
+    /// <summary>Connect ExpressVPN with StreamWall (Settings, default off).</summary>
+    public VpnConfig Vpn { get; init; } = new();
+
     /// <summary>Reopen the control panel where it was (Settings, default on).</summary>
     public bool RememberControlPanel { get; init; } = true;
 

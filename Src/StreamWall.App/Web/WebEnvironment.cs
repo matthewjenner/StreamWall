@@ -35,6 +35,26 @@ public sealed class WebEnvironment(string userDataFolder, bool demo)
     public bool Enabled { get; set; } = true;
 
     /// <summary>
+    /// True while no page may load (waiting for the VPN): views drop their web views and create none,
+    /// then load again once it clears.
+    /// </summary>
+    public bool Held
+    {
+        get => _held;
+        set
+        {
+            if (_held == value)
+                return;
+            _held = value;
+            HeldChanged?.Invoke(value);
+        }
+    }
+
+    private bool _held;
+
+    public event Action<bool>? HeldChanged;
+
+    /// <summary>
     /// Wires a web view to the shared environment. <paramref name="ready"/> runs on the UI thread
     /// once the WebView2 behind it exists, with the SDK object to drive it and the raw
     /// ICoreWebView2Controller pointer (for zoom, which the SDK cannot wrap from Avalonia's pointer).

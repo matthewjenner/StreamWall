@@ -6,6 +6,7 @@ using Avalonia.VisualTree;
 using StreamWall.App.ViewModels;
 using StreamWall.App.Views;
 using StreamWall.Core.Config;
+using StreamWall.Core.Vpn;
 
 namespace StreamWall.App.Services;
 
@@ -16,7 +17,7 @@ namespace StreamWall.App.Services;
 /// </summary>
 internal static class Screenshots
 {
-    public static async Task RunAsync(MainWindow window, MainWindowViewModel vm, AppHost host, WallManager walls, string folder, Action quit)
+    public static async Task RunAsync(MainWindow window, MainWindowViewModel vm, AppHost host, DemoVpnClient vpn, WallManager walls, string folder, Action quit)
     {
         Directory.CreateDirectory(folder);
         var report = new List<string>();
@@ -25,12 +26,20 @@ internal static class Screenshots
             await Delay(1500);
             vm.SelectedTab = ControlPanelTab.Browser;
             // A second tab, as a link opened in the background would make.
-            vm.Browser.OpenTab($"https://{Web.WebEnvironment.DemoHost}/stream.html?n=2", focus: false);
+            BrowserTabViewModel linkTab = vm.Browser.OpenTab($"https://{Web.WebEnvironment.DemoHost}/stream.html?n=2", focus: false);
             await Delay(2500);
 
             // Zoom per site, through the real controller: 130% on the demo site is reported and
             // saved, and a new tab on the same site opens at 130%.
             BrowserView? browserView = window.GetVisualDescendants().OfType<BrowserView>().FirstOrDefault();
+            report.Add("audio: link tab loaded in the background, web view muted " + browserView?.IsWebViewMuted(linkTab));
+            BrowserTabViewModel first = vm.Browser.SelectedTab!;
+            vm.Browser.SelectedTab = linkTab;
+            await Delay(300);
+            report.Add("audio: visited, web view muted " + browserView?.IsWebViewMuted(linkTab));
+            vm.Browser.SelectedTab = first;
+            await Delay(300);
+            report.Add("audio: left again, web view muted " + browserView?.IsWebViewMuted(linkTab));
             report.Add("zoom: controller before " + browserView?.CurrentZoomFactor);
             try
             {
@@ -93,6 +102,34 @@ internal static class Screenshots
             await Delay(500);
             SaveRendered(window, Path.Combine(folder, "settings-tab.png"));
             report.Add("settings-tab.png: saved");
+
+            Avalonia.Controls.ControlExtensions.BringIntoView(window.GetVisualDescendants().OfType<Avalonia.Controls.ToggleSwitch>().First(s => s.Name == "VpnDisconnectSwitch"));
+            await Delay(500);
+            SaveRendered(window, Path.Combine(folder, "settings-vpn.png"));
+            report.Add("settings-vpn.png: saved");
+
+            // The VPN drops: every page goes, and comes back once it reconnects.
+            vm.SelectedTab = ControlPanelTab.Browser;
+            await Delay(1000);
+            vpn.Report(VpnReading.Disconnected);
+            await Delay(700);
+            report.Add("vpn: dropped, pages held " + host.Web.Held + ", web views left " + LiveWebViews(window, walls));
+            SaveRendered(window, Path.Combine(folder, "vpn-dropped.png"));
+            foreach (WallWindow wall in walls.OpenWindows)
+                SaveRendered(wall, Path.Combine(folder, string.Create(CultureInfo.InvariantCulture, $"vpn-dropped-wall{wall.ViewModel.Number}.png")));
+            vpn.IsInstalled = false;
+            host.Vpn.Retry();
+            await Delay(500);
+            SaveRendered(window, Path.Combine(folder, "vpn-not-installed.png"));
+            vpn.IsInstalled = true;
+            host.Vpn.Retry();
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            List<CellView> cells = [.. walls.OpenWindows.SelectMany(w => w.CellViews)];
+            while (clock.Elapsed < TimeSpan.FromSeconds(20) && cells.Any(c => ((CellViewModel)c.DataContext!).Status != "playing"))
+                await Delay(250);
+            report.Add(string.Create(CultureInfo.InvariantCulture, $"vpn: waited {clock.Elapsed.TotalSeconds:0.0} s for the cells to play again"));
+            report.Add("vpn: reconnected, pages held " + host.Web.Held + ", web views " + LiveWebViews(window, walls)
+                + ", cells " + string.Join(" | ", cells.Select(c => ((CellViewModel)c.DataContext!).Status)));
         }
         catch (Exception ex)
         {
@@ -101,6 +138,9 @@ internal static class Screenshots
         await File.WriteAllLinesAsync(Path.Combine(folder, "screenshots.txt"), report);
         quit();
     }
+
+    private static int LiveWebViews(MainWindow window, WallManager walls) =>
+        walls.OpenWindows.Cast<Visual>().Append(window).Sum(w => w.GetVisualDescendants().OfType<Avalonia.Controls.NativeWebView>().Count());
 
     private static Task Delay(int ms) => Task.Delay(ms);
 

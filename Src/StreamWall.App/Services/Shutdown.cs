@@ -28,6 +28,8 @@ public static class Shutdown
             }
             finally
             {
+                // Last: takes the Browser's pages down first, then disconnects (never throws).
+                await host.Vpn.QuitAsync();
                 saved = true;
                 controlPanel.Close();
             }

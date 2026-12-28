@@ -263,6 +263,13 @@ With streams configured in the app by the user:
 
 ### Decisions log
 
+- **2026-12-28** - ExpressVPN: connect it and show its status, rather than
+  route only StreamWall through it (user decision). Per-app routing would need
+  a rule for WebView2's executable, whose path changes with every update and
+  which only ExpressVPN's own app can add; a private WebView2 copy (about 850
+  MB) was the alternative. Pages wait for the VPN by default when the setting
+  is on, and fail closed when ExpressVPN is missing or silent.
+
 - **2026-12-20** - v0.2.4 from using v0.2.3:
   - **Stream labels follow the page title by default.** Reported as a bug: a label kept the
     title from when the stream was sent, so a page whose real title loaded late (after the site's

@@ -71,12 +71,12 @@ Src/StreamWall.Core/       Pure logic. Now: Config (AppConfig, WallConfig, WallL
                            ConfigDocument, ConfigRepository + IConfigStore), Diagnostics (DiagLog,
                            LogRedactor, Pseudonymizer), Presentation (UrlMask, WallMap),
                            StreamLabels (page-title labels), BrowserConfig + BrowserRules (tabs,
-                           zoom per site), UpdateService. Later:
+                           zoom per site), UpdateService, VpnService. Later:
                            presets, CellWatchdog, CellDisplay.
                            net10.0, no packages, no P/Invoke (CorePurityConventionTests).
 Src/StreamWall.Platform/   Windows services. Now: DpapiConfigStore (config.dat, atomic, sets an
                            unreadable file aside), FileDiagSink, AppPaths. Later: profile
-                           hygiene. SingleInstance and VelopackUpdater are in.
+                           hygiene. SingleInstance, VelopackUpdater and ExpressVpnClient are in.
 Src/StreamWall.App/        Avalonia app -> StreamWall.exe: AppHost (composition root, real or
                            --demo), WallManager + WallWindow + CellView (1-3 walls), the control
                            panel (MainWindow rail + pages, BrowserView, PickerWindow incl. swap
@@ -153,6 +153,10 @@ Directory.Packages.props   Central package versions (check nuget.org before addi
   = false`, so views that would host a web view show nothing and everything
   around them still runs. Check web view behavior with `--demo --screenshot`,
   whose report also verifies zoom per site end to end.
+- **ExpressVPN holds pages by removing web views.** Anything that creates one must
+  check `WebEnvironment.Held` and follow `HeldChanged`, or it leaks. Never run
+  `expressvpnctl connect`/`disconnect`/`set` from tools or tests: it changes the
+  user's real VPN (`get` and `monitor` are safe).
 - **The app icon** is `Src/StreamWall.App/Assets/icon.ico` (exe via `ApplicationIcon`, every
   window via `AppIcon`, the installer via `vpk --icon`). Regenerate from new artwork with
   `./Scripts/gen-icons.sh <png>`: it trims and centers edge to edge (no margin: the user wants

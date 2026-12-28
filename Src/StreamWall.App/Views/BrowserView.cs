@@ -151,6 +151,9 @@ public sealed class BrowserView : DockPanel
     /// <summary>Screenshot mode: the selected tab's zoom straight from its controller.</summary>
     internal double? CurrentZoomFactor => Current?.ZoomFactor;
 
+    /// <summary>Screenshot mode: whether a tab's web view is muted (null before it exists).</summary>
+    internal bool? IsWebViewMuted(BrowserTabViewModel tab) => _views.TryGetValue(tab.Id, out BrowserTabView? v) ? v.IsWebViewMuted : null;
+
     /// <summary>Screenshot mode: the selected tab's page as PNG.</summary>
     internal Task<bool> CaptureAsync(Stream png) => Current?.CaptureAsync(png) ?? Task.FromResult(false);
 
@@ -412,7 +415,8 @@ public sealed class BrowserView : DockPanel
         {
             _title.Text = _tab.Title;
             ToolTip.SetTip(this, _tab.Title);
-            bool audible = _tab.IsPlayingAudio || _tab.IsMuted;
+            // A tab not visited yet is silent, so it shows no speaker.
+            bool audible = (_tab.IsPlayingAudio && _tab.IsVisited) || _tab.IsMuted;
             // The slot stays; only the icon appears, so the title never shifts.
             _audio.Opacity = audible ? 1 : 0;
             _audio.IsHitTestVisible = audible;

@@ -45,9 +45,9 @@ internal sealed class UiHarness : IDisposable
 
     public string LogText => string.Join("\n", ((MemoryDiagSink)Host.Sink).Lines);
 
-    public static UiHarness Start(AppConfig? seed = null)
+    public static UiHarness Start(AppConfig? seed = null, DemoVpnClient? vpn = null)
     {
-        AppHost host = AppHost.CreateDemo(seed);
+        AppHost host = AppHost.CreateDemo(seed, vpn);
         host.Web.Enabled = false; // headless: no WebView2; views around web views still run
         var vm = new MainWindowViewModel(host);
         var window = new MainWindow { DataContext = vm, Width = 1180, Height = 760, Host = host };
