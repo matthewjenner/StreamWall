@@ -16,9 +16,9 @@ It is **.NET 10 + Avalonia 12**, following Klakr's layout and the standards of
 Updatr and RingView (the newest local apps), released with Velopack from this
 **public** repo. `Docs/workplan.md` has the phases and decisions.
 
-Status: **v0.2.4.** The control panel (a Darkroom side rail: Browser with
+Status: **v0.3.0.** The control panel (a Darkroom side rail: Browser with
 draggable tabs, where it opens / Walls / Streams / Settings), 1-3 wall windows,
-Send to wall with the picker, and the demo site work. Next: M4 wall polish, M5 resilience (see `Docs/workplan.md`).
+Send to wall with the picker, ExpressVPN auto-connect, and the demo site work. Next: M4 wall polish, M5 resilience (see `Docs/workplan.md`).
 
 ## Privacy (non-negotiable)
 
