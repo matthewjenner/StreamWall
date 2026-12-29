@@ -11,12 +11,16 @@ public enum VpnTone
 }
 
 /// <summary>
-/// The VPN on the control panel: one line in the rail (always, while the setting is on) and a banner
+/// The VPN on the control panel: one line in the rail (always; idle while the setting is off) and a banner
 /// when there is something to know or do. <see cref="Banner"/> null hides the banner.
 /// </summary>
 public sealed record VpnDisplay(string Text, VpnTone Tone, string? Banner, string? RetryText, bool CanLoadAnyway)
 {
-    public bool IsShown => Text.Length > 0;
+    /// <summary>The setting is off: the rail shows it grayed out.</summary>
+    public bool IsOff => Tone == VpnTone.Idle;
+
+    /// <summary>The rail item opens the VPN settings.</summary>
+    public string Tip => Text + " (open VPN settings)";
 
     public bool HasBanner => Banner is not null;
 
@@ -33,7 +37,7 @@ public sealed record VpnDisplay(string Text, VpnTone Tone, string? Banner, strin
         string paused = holdsPages ? " Pages are paused until it connects." : "";
         return state.Status switch
         {
-            VpnStatus.Off => new("", VpnTone.Idle, null, null, false),
+            VpnStatus.Off => new("VPN off", VpnTone.Idle, null, null, false),
             VpnStatus.Connected => new("VPN connected", VpnTone.Good, null, null, false),
             VpnStatus.Starting => Waiting("VPN starting..."),
             VpnStatus.Connecting => Waiting("VPN connecting..."),

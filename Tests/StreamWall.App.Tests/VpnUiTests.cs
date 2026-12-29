@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using StreamWall.App.Services;
 using StreamWall.App.ViewModels;
@@ -12,11 +13,36 @@ public sealed class VpnUiTests
     private static readonly AppConfig On = new() { Vpn = new VpnConfig { AutoConnect = true } };
 
     [Fact]
-    public Task OffShowsNothing() => TestApp.Run(() =>
+    public Task OffIsGrayedOutInTheRailWithNoBanner() => TestApp.Run(() =>
     {
-        using UiHarness ui = UiHarness.Start();
-        ui.FindAll<Border>(b => b.Name is "VpnStatus" or "VpnBanner").Should().BeEmpty();
+        using UiHarness ui = UiHarness.Start(null, new DemoVpnClient());
+        ui.TextNamed("VpnStatusText").Text.Should().Be("VPN off");
+        ui.Named<Button>("VpnStatus").Classes.Should().Contain("off");
+        ui.FindAll<Border>(b => b.Name == "VpnBanner").Should().BeEmpty();
         ui.Host.Web.Held.Should().BeFalse();
+
+        ui.ViewModel.Settings.VpnAutoConnect = true;
+        ui.WaitUntil(() => ui.Host.Vpn.State.Status == VpnStatus.Connected, "the VPN to connect");
+        ui.Settle();
+        ui.Named<Button>("VpnStatus").Classes.Should().NotContain("off");
+    });
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public Task ClickingItOpensTheVpnSettingInView(bool on, bool collapsed) => TestApp.Run(() =>
+    {
+        using UiHarness ui = UiHarness.Start(new AppConfig { RailCollapsed = collapsed, Vpn = new VpnConfig { AutoConnect = on } }, new DemoVpnClient());
+        ui.Click(ui.Named<Button>("VpnStatus"));
+        ui.Settle();
+
+        ui.ViewModel.IsSettingsTab.Should().BeTrue();
+        ui.Host.Config.Vpn.AutoConnect.Should().Be(on, "it opens the setting, it does not change it");
+        var toggle = ui.Named<ToggleSwitch>("VpnAutoConnectSwitch");
+        toggle.IsFocused.Should().BeTrue();
+        double top = toggle.TranslatePoint(default, ui.Window)!.Value.Y;
+        top.Should().BeInRange(0, ui.Window.ClientSize.Height - toggle.Bounds.Height, "the page scrolled to it");
     });
 
     [Fact]

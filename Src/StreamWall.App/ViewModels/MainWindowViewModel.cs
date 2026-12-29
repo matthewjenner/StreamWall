@@ -70,7 +70,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void InstallUpdate() => _host.Updates.Install();
 
-    /// <summary>ExpressVPN: the rail's status line and the banner (hidden while the setting is off).</summary>
+    /// <summary>ExpressVPN: the rail's status line (grayed out while the setting is off) and the banner.</summary>
     [ObservableProperty]
     private VpnDisplay _vpn = VpnDisplay.From(new VpnState(VpnStatus.Off), holdsPages: false);
 

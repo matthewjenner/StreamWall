@@ -42,6 +42,20 @@ public sealed partial class MainWindow : Window
     /// <summary>Where the placement is read and saved; null (some tests) means it is not remembered.</summary>
     public AppHost? Host { get; set; }
 
+    /// <summary>The rail's VPN item: opens Settings at the ExpressVPN card, with its switch focused.</summary>
+    private void OnVpnStatusClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm)
+            return;
+        vm.SelectedTab = ControlPanelTab.Settings;
+        // Once the page is laid out, so it can scroll.
+        Dispatcher.UIThread.Post(() =>
+        {
+            VpnAutoConnectSwitch.Focus();
+            VpnCard.BringIntoView();
+        }, DispatcherPriority.Background);
+    }
+
     /// <summary>Puts the window back where it was, once the config is loaded.</summary>
     public void RestorePlacement()
     {

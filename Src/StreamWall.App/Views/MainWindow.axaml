@@ -28,7 +28,6 @@
                 <Setter Property="TextWrapping" Value="NoWrap" />
             </Style>
             <Style Selector="^ Button.collapse"><Setter Property="Width" Value="32" /></Style>
-            <Style Selector="^ Border.vpnwell"><Setter Property="Padding" Value="12,10" /></Style>
         </Style>
         <Style Selector="Border.rail.small">
             <Setter Property="Width" Value="61" />
@@ -56,6 +55,27 @@
         <Style Selector="StackPanel.page">
             <Setter Property="Margin" Value="28,24,28,28" />
             <Setter Property="Spacing" Value="16" />
+        </Style>
+        <Style Selector="Button.vpnwell">
+            <Setter Property="Height" Value="37" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="#24262B" />
+            <Setter Property="Background" Value="{StaticResource Rail}" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.vpnwell.off">
+            <Setter Property="Foreground" Value="{StaticResource StatusIdle}" />
+        </Style>
+        <Style Selector="Button.vpnwell:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource Raised}" />
+            <Setter Property="BorderBrush" Value="#24262B" />
+        </Style>
+        <Style Selector="Button.vpnwell.off:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
         </Style>
         <Style Selector="Ellipse.vpn">
             <Setter Property="Width" Value="8" />
@@ -107,13 +127,13 @@
                         </StackPanel>
                     </ToggleButton>
                     <TextBlock Name="RailVersion" Classes="quiet version" Text="{Binding RailVersion}" ToolTip.Tip="{Binding Version}" />
-                    <Border Name="VpnStatus" Classes="well vpnwell" IsVisible="{Binding Vpn.IsShown}"
-                            ToolTip.Tip="{Binding Vpn.Text}" ToolTip.Placement="Right" ToolTip.ServiceEnabled="{Binding RailCollapsed}">
+                    <Button Name="VpnStatus" Classes="vpnwell" Classes.off="{Binding Vpn.IsOff}" Click="OnVpnStatusClick"
+                            ToolTip.Tip="{Binding Vpn.Tip}" ToolTip.Placement="Right">
                         <StackPanel Orientation="Horizontal" Spacing="8" Classes="vpnrow">
                             <Ellipse Classes="vpn" Classes.good="{Binding Vpn.IsGood}" Classes.busy="{Binding Vpn.IsBusy}" Classes.bad="{Binding Vpn.IsProblem}" />
                             <TextBlock Name="VpnStatusText" Classes="wide" Text="{Binding Vpn.Text}" FontSize="12" VerticalAlignment="Center" />
                         </StackPanel>
-                    </Border>
+                    </Button>
                     <Button Name="SettingsTabButton" Classes="nav" Classes.selected="{Binding IsSettingsTab}"
                             Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:ControlPanelTab.Settings}"
                             ToolTip.Tip="Settings" ToolTip.Placement="Right" ToolTip.ServiceEnabled="{Binding RailCollapsed}">
@@ -375,7 +395,7 @@
                                           OnContent="Reopen where it was (size, monitor, maximized)" OffContent="Always open centered" />
                         </StackPanel>
                     </Border>
-                    <Border Classes="card">
+                    <Border Name="VpnCard" Classes="card">
                         <StackPanel Spacing="10">
                             <TextBlock Classes="heading" Text="ExpressVPN" />
                             <TextBlock Classes="quiet"

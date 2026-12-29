@@ -133,6 +133,11 @@ internal static class Screenshots
             report.Add(string.Create(CultureInfo.InvariantCulture, $"vpn: waited {clock.Elapsed.TotalSeconds:0.0} s for the cells to play again"));
             report.Add("vpn: reconnected, pages held " + host.Web.Held + ", web views " + LiveWebViews(window, walls)
                 + ", cells " + string.Join(" | ", cells.Select(c => ((CellViewModel)c.DataContext!).Status)));
+
+            host.Update(c => c with { Vpn = c.Vpn with { AutoConnect = false } });
+            await Delay(500);
+            SaveRendered(window, Path.Combine(folder, "vpn-off.png"));
+            report.Add("vpn-off.png: saved");
         }
         catch (Exception ex)
         {

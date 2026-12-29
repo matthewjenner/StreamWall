@@ -284,7 +284,8 @@ public sealed class VpnServiceTests
         foreach (bool holds in new[] { true, false })
         {
             VpnDisplay d = VpnDisplay.From(new VpnState(status), holds);
-            d.IsShown.Should().Be(status != VpnStatus.Off);
+            d.Text.Should().NotBeEmpty();
+            d.IsOff.Should().Be(status == VpnStatus.Off);
             d.IsGood.Should().Be(status == VpnStatus.Connected);
             d.CanRetry.Should().Be(status is VpnStatus.NotInstalled or VpnStatus.Disconnected or VpnStatus.Error);
             if (d.CanRetry)

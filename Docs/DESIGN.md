@@ -169,7 +169,8 @@ developer or AI assistant sees while working on the app. The repo is public.
   confirmation).
 - **ExpressVPN** (Settings, default off). StreamWall can connect the installed
   ExpressVPN app when it opens, at whatever location and protocol ExpressVPN
-  has selected. The rail shows the VPN's status on every page, and a banner
+  has selected. The rail shows the VPN's status on every page (grayed out as
+  "VPN off" while the setting is off; clicking it opens the setting), and a banner
   explains anything that needs attention (not installed, not signed in, could
   not connect, disconnected) with **Retry** or **Connect**.
   - **Load pages only while connected** (default on): no web view exists until
