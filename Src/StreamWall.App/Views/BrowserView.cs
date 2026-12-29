@@ -12,21 +12,24 @@ using StreamWall.Core.Config;
 namespace StreamWall.App.Views;
 
 /// <summary>
-/// The Browser tab: a tab strip (title, audio mute, close; middle-click closes; drag to reorder;
-/// + opens), and below it a card holding the toolbar (back, forward, reload, address, zoom, Send to
+/// The Browser page: a column of tabs (audio mute, title, close; middle-click closes; drag to
+/// reorder; + opens), and beside it a card holding the toolbar (back, forward, reload, address, zoom, Send to
 /// wall) and the tabs' web views, of which only the selected one shows. Background tabs keep running
 /// (some sites pause hidden video). Styled by App.axaml's classes (tab, icon, accent).
 /// </summary>
 public sealed class BrowserView : DockPanel
 {
-    /// <summary>Gap between tabs; a tab's slot is its width plus this.</summary>
-    internal const double TabGap = 2;
+    /// <summary>Gap between tabs; a tab's slot is its height plus this.</summary>
+    internal const double TabGap = 3;
+
+    internal const double TabHeight = 36;
 
     /// <summary>How far the pointer must move before a press on a tab becomes a drag.</summary>
     private const double DragThreshold = 6;
 
-    private readonly StackPanel _tabStrip = new() { Orientation = Orientation.Horizontal, Spacing = TabGap, Name = "TabStrip" };
+    private readonly StackPanel _tabStrip = new() { Orientation = Orientation.Vertical, Spacing = TabGap, Name = "TabStrip" };
     private readonly ScrollViewer _stripScroller;
+    private readonly DockPanel _column = new() { Name = "TabColumn", Margin = new Thickness(0, 0, 10, 0) };
     private readonly Dictionary<Guid, TabHeader> _headers = [];
     private readonly Button _newTab = Icons.Button(Icons.Add, "New tab", "NewTabButton");
     private readonly Button _back = Icons.Button(Icons.Back, "Back", "BackButton");
@@ -63,23 +66,24 @@ public sealed class BrowserView : DockPanel
         {
             Name = "TabStripScroller",
             Content = _tabStrip,
-            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden,
-            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden,
         };
         ToolTip.SetTip(_zoomText, "Reset zoom to 100%");
 
         _newTab.Width = _newTab.Height = 30;
-        _newTab.Margin = new Thickness(6, 0, 0, 3);
-        _newTab.VerticalAlignment = VerticalAlignment.Bottom;
-        var strip = new DockPanel { Margin = new Thickness(2, 0, 0, 0) };
+        var head = new DockPanel { Margin = new Thickness(8, 2, 2, 6) };
         DockPanel.SetDock(_newTab, Dock.Right);
-        strip.Children.Add(_newTab);
-        // Tabs past the width scroll sideways with the mouse wheel; no scroll bar is ever shown.
-        strip.Children.Add(_stripScroller);
+        head.Children.Add(_newTab);
+        head.Children.Add(new TextBlock { Text = "TABS", Classes = { "label" }, VerticalAlignment = VerticalAlignment.Center });
+        DockPanel.SetDock(head, Dock.Top);
+        _column.Children.Add(head);
+        // Tabs past the height scroll with the mouse wheel; no scroll bar is ever shown.
+        _column.Children.Add(_stripScroller);
         _stripScroller.AddHandler(PointerWheelChangedEvent, (_, e) =>
         {
             double step = (e.Delta.Y + e.Delta.X) * 60;
-            _stripScroller.Offset = new Vector(Math.Max(0, _stripScroller.Offset.X - step), 0);
+            _stripScroller.Offset = new Vector(0, Math.Max(0, _stripScroller.Offset.Y - step));
             e.Handled = true;
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel | Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
         // Drag to reorder: the scroller (which never moves) holds the pointer while tabs move under it.
@@ -110,7 +114,7 @@ public sealed class BrowserView : DockPanel
         toolbar.Children.Add(right);
         toolbar.Children.Add(_address);
 
-        // The toolbar, any message and the page share one card; the selected tab joins its top.
+        // The toolbar, any message and the page share one card.
         var card = new DockPanel();
         DockPanel.SetDock(toolbar, Dock.Top);
         DockPanel.SetDock(_message, Dock.Top);
@@ -119,13 +123,13 @@ public sealed class BrowserView : DockPanel
         card.Children.Add(_body);
         _message.IsVisible = false;
 
-        DockPanel.SetDock(strip, Dock.Top);
-        Children.Add(strip);
+        DockPanel.SetDock(_column, Dock.Left);
+        Children.Add(_column);
         Children.Add(new Border
         {
             Classes = { "card" },
             Padding = new Thickness(8),
-            CornerRadius = new CornerRadius(0, 12, 12, 12),
+            CornerRadius = new CornerRadius(12),
             BorderThickness = new Thickness(0),
             Child = card,
         });
@@ -175,6 +179,7 @@ public sealed class BrowserView : DockPanel
         _zoomOut.Command = _vm.ZoomOutCommand;
         _zoomIn.Command = _vm.ZoomInCommand;
         _zoomText.Command = _vm.ZoomResetCommand;
+        ApplyTabWidth();
         SyncTabs();
         Select(_vm.SelectedTab);
     }
@@ -316,20 +321,20 @@ public sealed class BrowserView : DockPanel
         Point at = e.GetPosition(_tabStrip);
         if (!_dragging)
         {
-            if (Math.Abs(at.X - _pressedAt.X) < DragThreshold)
+            if (Math.Abs(at.Y - _pressedAt.Y) < DragThreshold)
                 return;
             _dragging = true;
             e.Pointer.Capture(_stripScroller);
             if (_headers.TryGetValue(tab.Id, out TabHeader? dragged))
                 dragged.Classes.Add("dragging");
         }
-        // Near either end of a strip too long to show, it scrolls along.
-        double inView = e.GetPosition(_stripScroller).X;
+        // Near either end of a column too long to show, it scrolls along.
+        double inView = e.GetPosition(_stripScroller).Y;
         if (inView < 24)
-            _stripScroller.Offset = new Vector(Math.Max(0, _stripScroller.Offset.X - 16), 0);
-        else if (inView > _stripScroller.Bounds.Width - 24)
-            _stripScroller.Offset = new Vector(_stripScroller.Offset.X + 16, 0);
-        _vm.MoveTab(tab, BrowserRules.DropIndex(at.X, _vm.TabWidth + TabGap, _vm.Tabs.Count));
+            _stripScroller.Offset = new Vector(0, Math.Max(0, _stripScroller.Offset.Y - 16));
+        else if (inView > _stripScroller.Bounds.Height - 24)
+            _stripScroller.Offset = new Vector(0, _stripScroller.Offset.Y + 16);
+        _vm.MoveTab(tab, BrowserRules.DropIndex(at.Y, TabHeight + TabGap, _vm.Tabs.Count));
         e.Handled = true;
     }
 
@@ -341,14 +346,11 @@ public sealed class BrowserView : DockPanel
         _dragging = false;
     }
 
-    private void ApplyTabWidth()
-    {
-        foreach (TabHeader header in _headers.Values)
-            header.Width = _vm?.TabWidth ?? 200;
-    }
+    /// <summary>The column's width (Settings); every tab fills it.</summary>
+    private void ApplyTabWidth() => _column.Width = _vm?.TabWidth ?? BrowserRules.DefaultTabWidth;
 
     /// <summary>
-    /// One tab in the strip: fixed width (Settings), the speaker's slot always reserved (shown only
+    /// One tab in the column: speaker, title, close. All are the same size, the speaker's slot always reserved (shown only
     /// while the tab plays or is muted) and the title trimmed, so nothing about a tab can change its
     /// size or push its neighbors around. Left-click selects (and a drag reorders); middle-click closes.
     /// </summary>
@@ -371,7 +373,7 @@ public sealed class BrowserView : DockPanel
             _tab = tab;
             Name = "TabHeader";
             Tag = tab;
-            Width = vm.TabWidth;
+            Height = TabHeight;
             Classes.Add("tab");
             _close.FontSize = 10;
 

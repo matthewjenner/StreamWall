@@ -76,6 +76,9 @@ internal static class Screenshots
             SaveRendered(window, Path.Combine(folder, "browser-tab.png"));
             report.Add("browser-tab.png: saved, " + vm.Browser.Tabs.Count + " tab(s)");
 
+            await SaveCollapsed(window, vm, folder);
+            report.Add("browser-collapsed.png: saved");
+
             foreach (WallWindow wall in walls.OpenWindows)
             {
                 // The window itself shows the strips (the native web views render blank here).
@@ -137,6 +140,15 @@ internal static class Screenshots
         }
         await File.WriteAllLinesAsync(Path.Combine(folder, "screenshots.txt"), report);
         quit();
+    }
+
+    private static async Task SaveCollapsed(MainWindow window, MainWindowViewModel vm, string folder)
+    {
+        vm.ToggleRailCommand.Execute(null);
+        await Delay(300);
+        SaveRendered(window, Path.Combine(folder, "browser-collapsed.png"));
+        vm.ToggleRailCommand.Execute(null);
+        await Delay(300);
     }
 
     private static int LiveWebViews(MainWindow window, WallManager walls) =>

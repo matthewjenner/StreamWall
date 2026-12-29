@@ -44,6 +44,9 @@ public sealed record AppConfig
     /// <summary>Keep the control panel above other windows, walls included (the header's pin; Settings).</summary>
     public bool ControlPanelOnTop { get; init; }
 
+    /// <summary>The control panel's rail is collapsed to icons (its own button).</summary>
+    public bool RailCollapsed { get; init; }
+
     /// <summary>Where the control panel was last (saved after moves, resizes and on close).</summary>
     public WindowPlacement? ControlPanel { get; init; }
 

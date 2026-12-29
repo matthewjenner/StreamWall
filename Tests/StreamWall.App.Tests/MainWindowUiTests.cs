@@ -16,6 +16,7 @@ public sealed class MainWindowUiTests
     public Task TheDemoConfigLoadsIntoTheControlPanel() => TestApp.Run(() =>
     {
         using UiHarness ui = UiHarness.Start();
+        ui.ShowTab("Walls");
         ui.TextNamed("StatusText").Text.Should().Be("1 wall(s), 3 cell(s) showing, 3 stream(s) in the library.");
         ui.Window.Title.Should().Be("StreamWall (demo)");
         ui.ViewModel.Walls.Walls.Should().ContainSingle().Which.Name.Should().Be("Wall 1");
@@ -30,8 +31,8 @@ public sealed class MainWindowUiTests
         ui.Named<Button>("BrowserTabButton").Classes.Should().Contain("selected");
 
         var header = (Panel)ui.Named<Button>("BrowserTabButton").Parent!;
-        header.Children.OfType<Button>().Select(b => b.Name).Take(4).Should().Equal(
-            "BrowserTabButton", "WallsTabButton", "StreamsTabButton", "SettingsTabButton");
+        header.Children.OfType<Button>().Select(b => b.Name).Should().Equal("BrowserTabButton", "WallsTabButton", "StreamsTabButton");
+        ui.Named<Button>("SettingsTabButton").IsEffectivelyVisible.Should().BeTrue("Settings is at the foot of the rail");
     });
 
     [Fact]
@@ -61,6 +62,7 @@ public sealed class MainWindowUiTests
     public Task AnEmptyConfigSaysSo() => TestApp.Run(() =>
     {
         using UiHarness ui = UiHarness.Start(new AppConfig());
+        ui.ShowTab("Walls");
         ui.TextNamed("StatusText").Text.Should().Be("0 wall(s), 0 cell(s) showing, 0 stream(s) in the library.");
         ui.ViewModel.Walls.HasNoWalls.Should().BeTrue();
     });

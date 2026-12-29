@@ -162,11 +162,11 @@
             <Setter Property="Foreground" Value="White" />
         </Style>
 
-        <!-- Browser tabs: the selected one joins the toolbar card below it. -->
+        <!-- Browser tabs, down the side of the Browser page: the selected one is solid blue. -->
         <Style Selector=":is(Border).tab">
             <Setter Property="Height" Value="36" />
             <Setter Property="Padding" Value="6,0,4,0" />
-            <Setter Property="CornerRadius" Value="10,10,0,0" />
+            <Setter Property="CornerRadius" Value="8" />
             <!-- Inactive tabs: a shade above the ground, so each reads as a tab. -->
             <Setter Property="Background" Value="#141518" />
         </Style>
@@ -174,17 +174,24 @@
             <Setter Property="Background" Value="#1C1D21" />
         </Style>
         <Style Selector=":is(Border).tab.selected">
-            <Setter Property="Background" Value="{StaticResource Panel}" />
+            <Setter Property="Background" Value="{StaticResource Accent}" />
+        </Style>
+        <Style Selector=":is(Border).tab.selected :is(Button).icon">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector=":is(Border).tab.selected :is(Button).icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#1D4FC4" />
+            <Setter Property="Foreground" Value="White" />
         </Style>
         <Style Selector=":is(Border).tab.dragging">
-            <Setter Property="Background" Value="{StaticResource Raised}" />
-            <Setter Property="Opacity" Value="0.9" />
+            <Setter Property="Opacity" Value="0.8" />
         </Style>
         <Style Selector=":is(Border).tab TextBlock.tabtitle">
             <Setter Property="Foreground" Value="{StaticResource Muted}" />
         </Style>
         <Style Selector=":is(Border).tab.selected TextBlock.tabtitle">
-            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
 
         <!-- Wall maps (Walls tab and the picker). -->

@@ -263,6 +263,13 @@ With streams configured in the app by the user:
 
 ### Decisions log
 
+- **2026-12-29** - Browser tabs run down a column inside the Browser page, and
+  the rail collapses to icons to make room (user design, from a mockup). The
+  tabs are not in the rail: they belong to one page, and sharing the rail would
+  make collapsing it pointless. The selected tab is solid blue, because the old
+  shade difference was hard to see. The wall/cell/stream counts moved from the
+  rail to the Walls page; Settings moved to the rail's foot.
+
 - **2026-12-28** - ExpressVPN: connect it and show its status, rather than
   route only StreamWall through it (user decision). Per-app routing would need
   a rule for WebView2's executable, whose path changes with every update and

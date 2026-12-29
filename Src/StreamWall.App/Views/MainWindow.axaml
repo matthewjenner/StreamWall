@@ -15,6 +15,44 @@
             <Setter Property="Width" Value="20" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
+        <!-- The rail: wide with names, or collapsed to its icons ("wide" things hide). -->
+        <Style Selector="Border.rail">
+            <Setter Property="Width" Value="208" />
+            <Setter Property="Padding" Value="14,16,14,14" />
+            <Setter Property="Background" Value="{StaticResource Rail}" />
+            <Setter Property="BorderBrush" Value="#24262B" />
+            <Setter Property="BorderThickness" Value="0,0,1,0" />
+            <Style Selector="^ TextBlock.version">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Margin" Value="12,0" />
+                <Setter Property="TextWrapping" Value="NoWrap" />
+            </Style>
+            <Style Selector="^ Button.collapse"><Setter Property="Width" Value="32" /></Style>
+            <Style Selector="^ Border.vpnwell"><Setter Property="Padding" Value="12,10" /></Style>
+        </Style>
+        <Style Selector="Border.rail.small">
+            <Setter Property="Width" Value="61" />
+            <Setter Property="Padding" Value="8,16,8,14" />
+            <Style Selector="^ Button.collapse"><Setter Property="Width" Value="44" /></Style>
+            <Style Selector="^ :is(Control).wide"><Setter Property="IsVisible" Value="False" /></Style>
+            <Style Selector="^ TextBlock.version">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+            </Style>
+            <Style Selector="^ StackPanel.vpnrow"><Setter Property="HorizontalAlignment" Value="Center" /></Style>
+        </Style>
+        <Style Selector="ToggleButton.pin">
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+        </Style>
+        <Style Selector="ToggleButton.pin:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.pin:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource Raised}" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        </Style>
         <Style Selector="StackPanel.page">
             <Setter Property="Margin" Value="28,24,28,28" />
             <Setter Property="Spacing" Value="16" />
@@ -38,65 +76,77 @@
       never over it (airspace).
     -->
     <DockPanel>
-        <Border DockPanel.Dock="Left" Width="208" Background="{StaticResource Rail}" BorderBrush="#24262B" BorderThickness="0,0,1,0">
-            <DockPanel Margin="14,20,14,14">
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="8,0,0,26">
-                    <Image Source="avares://StreamWall/Assets/icon.ico" Width="26" Height="26" VerticalAlignment="Center" />
-                    <TextBlock Text="StreamWall" FontFamily="{StaticResource Display}" FontSize="20" FontWeight="Medium" VerticalAlignment="Center" />
-                </StackPanel>
+        <Border DockPanel.Dock="Left" Name="Rail" Classes="rail" Classes.small="{Binding RailCollapsed}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+                    <Button DockPanel.Dock="Right" Name="CollapseRailButton" Classes="icon collapse" Command="{Binding ToggleRailCommand}"
+                            FontFamily="{x:Static v:Icons.Font}" FontSize="16" Height="34"
+                            ToolTip.Tip="{Binding CollapseRailTip}" HorizontalContentAlignment="Center">
+                        <Panel RenderTransform="scaleX(-1)">
+                            <TextBlock Text="{x:Static v:Icons.CollapseSidebar}" IsVisible="{Binding !RailCollapsed}" />
+                            <TextBlock Text="{x:Static v:Icons.ExpandSidebar}" IsVisible="{Binding RailCollapsed}" />
+                        </Panel>
+                    </Button>
+                    <StackPanel Classes="wide" Orientation="Horizontal" Spacing="10" Margin="8,0,0,0">
+                        <Image Source="avares://StreamWall/Assets/icon.ico" Width="24" Height="24" VerticalAlignment="Center" />
+                        <TextBlock Text="StreamWall" FontFamily="{StaticResource Display}" FontSize="18" FontWeight="Medium" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DockPanel>
 
-                <!-- Where things stand, whichever page is open. -->
-                <StackPanel DockPanel.Dock="Bottom" Spacing="10">
-                    <Border Name="VpnStatus" Classes="well" Padding="12,10" IsVisible="{Binding Vpn.IsShown}">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Ellipse Classes="vpn" Classes.good="{Binding Vpn.IsGood}" Classes.busy="{Binding Vpn.IsBusy}" Classes.bad="{Binding Vpn.IsProblem}" />
-                            <TextBlock Name="VpnStatusText" Text="{Binding Vpn.Text}" FontSize="12" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Border>
-                    <Border Classes="well" Padding="12,10">
-                        <TextBlock Name="StatusText" Text="{Binding Status}" Classes="quiet" FontSize="12" />
-                    </Border>
-                    <DockPanel Margin="4,0,0,0">
-                        <ToggleButton DockPanel.Dock="Right" Name="PinButton" Classes="icon" IsChecked="{Binding ControlPanelOnTop}"
-                                      ToolTip.Tip="{Binding PinTip}" Width="32" Height="30"
-                                      HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
-                            <Panel>
-                                <TextBlock Text="{x:Static v:Icons.Pin}" FontFamily="{x:Static v:Icons.Font}" FontSize="14" IsVisible="{Binding !ControlPanelOnTop}" />
-                                <TextBlock Text="{x:Static v:Icons.Pinned}" FontFamily="{x:Static v:Icons.Font}" FontSize="14" IsVisible="{Binding ControlPanelOnTop}"
+                <!-- The foot, top to bottom: pin, version, VPN, Settings. -->
+                <StackPanel DockPanel.Dock="Bottom" Spacing="8">
+                    <ToggleButton Name="PinButton" Classes="icon pin" IsChecked="{Binding ControlPanelOnTop}"
+                                  ToolTip.Tip="{Binding PinTip}" ToolTip.Placement="Right">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Panel Width="20" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Static v:Icons.Pin}" FontFamily="{x:Static v:Icons.Font}" FontSize="15" HorizontalAlignment="Center" IsVisible="{Binding !ControlPanelOnTop}" />
+                                <TextBlock Text="{x:Static v:Icons.Pinned}" FontFamily="{x:Static v:Icons.Font}" FontSize="15" HorizontalAlignment="Center" IsVisible="{Binding ControlPanelOnTop}"
                                            Foreground="{StaticResource AccentText}" />
                             </Panel>
-                        </ToggleButton>
-                        <TextBlock Text="{Binding Version}" Classes="quiet" FontSize="12" VerticalAlignment="Center" />
-                    </DockPanel>
+                            <TextBlock Classes="wide" Text="Keep on top" FontSize="13" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <TextBlock Name="RailVersion" Classes="quiet version" Text="{Binding RailVersion}" ToolTip.Tip="{Binding Version}" />
+                    <Border Name="VpnStatus" Classes="well vpnwell" IsVisible="{Binding Vpn.IsShown}"
+                            ToolTip.Tip="{Binding Vpn.Text}" ToolTip.Placement="Right" ToolTip.ServiceEnabled="{Binding RailCollapsed}">
+                        <StackPanel Orientation="Horizontal" Spacing="8" Classes="vpnrow">
+                            <Ellipse Classes="vpn" Classes.good="{Binding Vpn.IsGood}" Classes.busy="{Binding Vpn.IsBusy}" Classes.bad="{Binding Vpn.IsProblem}" />
+                            <TextBlock Name="VpnStatusText" Classes="wide" Text="{Binding Vpn.Text}" FontSize="12" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <Button Name="SettingsTabButton" Classes="nav" Classes.selected="{Binding IsSettingsTab}"
+                            Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:ControlPanelTab.Settings}"
+                            ToolTip.Tip="Settings" ToolTip.Placement="Right" ToolTip.ServiceEnabled="{Binding RailCollapsed}">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Classes="glyph" Text="{x:Static v:Icons.Settings}" />
+                            <TextBlock Classes="wide" Text="Settings" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
 
-                <StackPanel Spacing="4">
+                <StackPanel Spacing="4" VerticalAlignment="Top">
                     <Button Name="BrowserTabButton" Classes="nav" Classes.selected="{Binding IsBrowserTab}"
-                            Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:ControlPanelTab.Browser}">
+                            Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:ControlPanelTab.Browser}"
+                            ToolTip.Tip="Browser" ToolTip.Placement="Right" ToolTip.ServiceEnabled="{Binding RailCollapsed}">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <TextBlock Classes="glyph" Text="{x:Static v:Icons.Globe}" />
-                            <TextBlock Text="Browser" VerticalAlignment="Center" />
+                            <TextBlock Classes="wide" Text="Browser" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                     <Button Name="WallsTabButton" Classes="nav" Classes.selected="{Binding IsWallsTab}"
-                            Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:ControlPanelTab.Walls}">
+                            Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:ControlPanelTab.Walls}"
+                            ToolTip.Tip="Walls" ToolTip.Placement="Right" ToolTip.ServiceEnabled="{Binding RailCollapsed}">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <TextBlock Classes="glyph" Text="{x:Static v:Icons.Walls}" />
-                            <TextBlock Text="Walls" VerticalAlignment="Center" />
+                            <TextBlock Classes="wide" Text="Walls" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                     <Button Name="StreamsTabButton" Classes="nav" Classes.selected="{Binding IsStreamsTab}"
-                            Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:ControlPanelTab.Streams}">
+                            Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:ControlPanelTab.Streams}"
+                            ToolTip.Tip="Streams" ToolTip.Placement="Right" ToolTip.ServiceEnabled="{Binding RailCollapsed}">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <TextBlock Classes="glyph" Text="{x:Static v:Icons.Library}" />
-                            <TextBlock Text="Streams" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
-                    <Button Name="SettingsTabButton" Classes="nav" Classes.selected="{Binding IsSettingsTab}"
-                            Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:ControlPanelTab.Settings}">
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <TextBlock Classes="glyph" Text="{x:Static v:Icons.Settings}" />
-                            <TextBlock Text="Settings" VerticalAlignment="Center" />
+                            <TextBlock Classes="wide" Text="Streams" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -137,6 +187,8 @@
                         <StackPanel Spacing="4">
                             <TextBlock Classes="title" Text="Walls" />
                             <TextBlock Classes="quiet" Text="Up to three windows of streams, each a grid on a monitor of its own." />
+                            <TextBlock Name="StatusText" Classes="quiet" FontSize="12"
+                                       Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Status}" />
                         </StackPanel>
                     </DockPanel>
 
@@ -294,11 +346,11 @@
                             <ToggleSwitch Name="FocusNewTabsSwitch" IsChecked="{Binding FocusNewTabs}"
                                           OnContent="Tabs opened from links come to the front" OffContent="Tabs opened from links load in the background" />
                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                <TextBlock Text="Tab width" VerticalAlignment="Center" />
+                                <TextBlock Text="Tab column width" VerticalAlignment="Center" />
                                 <NumericUpDown Name="TabWidthBox" Value="{Binding TabWidth}" Minimum="120" Maximum="360" Increment="10" Width="150" />
                             </StackPanel>
                             <TextBlock Classes="quiet" FontSize="12"
-                                       Text="Every tab is the same width, so tabs never move as titles change. Drag a tab to reorder it." />
+                                       Text="Tabs run down the side of the Browser. Widen the column to see longer titles; drag a tab to reorder it." />
                         </StackPanel>
                     </Border>
                     <Border Classes="card">
@@ -318,7 +370,7 @@
                         <StackPanel Spacing="10">
                             <TextBlock Classes="heading" Text="Control panel" />
                             <ToggleSwitch Name="OnTopSwitch" IsChecked="{Binding ControlPanelOnTop}"
-                                          OnContent="Keep on top of other windows (also the pin in the rail)" OffContent="Normal window (the pin in the rail keeps it on top)" />
+                                          OnContent="Keep on top of other windows (also the pin in the sidebar)" OffContent="Normal window (the pin in the sidebar keeps it on top)" />
                             <ToggleSwitch Name="RememberControlPanelSwitch" IsChecked="{Binding RememberControlPanel}"
                                           OnContent="Reopen where it was (size, monitor, maximized)" OffContent="Always open centered" />
                         </StackPanel>

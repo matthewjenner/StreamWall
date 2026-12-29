@@ -30,6 +30,10 @@ public static class Icons
     public static readonly string Pinned = Glyph(0xE840);
 
     // The control panel's rail.
+    // The font draws these for a pane on the right; the rail mirrors them (bar left, arrow left to
+    // collapse, right to expand).
+    public static readonly string CollapseSidebar = Glyph(0xE89F);
+    public static readonly string ExpandSidebar = Glyph(0xE8A0);
     public static readonly string Globe = Glyph(0xE774);
     public static readonly string Walls = Glyph(0xE8A9);
     public static readonly string Library = Glyph(0xE8F1);

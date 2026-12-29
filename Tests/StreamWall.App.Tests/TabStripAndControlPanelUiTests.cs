@@ -9,7 +9,7 @@ using StreamWall.Core.Config;
 
 namespace StreamWall.App.Tests;
 
-/// <summary>v0.2.1: steady fixed-width tabs, a hidden scroll bar, the on-top pin, the update check.</summary>
+/// <summary>The Browser's tab column: steady tabs, a hidden scroll bar; the rail: collapsing, the on-top pin, the update check.</summary>
 public sealed class TabStripAndControlPanelUiTests
 {
     private static AppConfig ManyTabs(int count, int width = 200) => new()
@@ -33,13 +33,15 @@ public sealed class TabStripAndControlPanelUiTests
     // ---- Steady tabs ----
 
     [Fact]
-    public Task EveryTabHasTheSameFixedWidth() => TestApp.Run(() =>
+    public Task EveryTabFillsTheColumnOneBelowTheOther() => TestApp.Run(() =>
     {
         using UiHarness ui = OnBrowser(ManyTabs(3, width: 180));
         ui.ViewModel.Browser.Tabs[0].PageTitle = "A";
         ui.ViewModel.Browser.Tabs[1].PageTitle = "A much, much longer page title that would push its neighbors around";
         ui.Settle();
-        Headers(ui).Select(h => h.Bounds.Width).Should().AllBeEquivalentTo(180d);
+        ui.Named<DockPanel>("TabColumn").Bounds.Width.Should().Be(180);
+        Headers(ui).Select(h => h.Bounds.Width).Distinct().Should().HaveCount(1, "titles never change a tab's size");
+        Headers(ui).Select(h => h.Bounds.Y).Should().BeInAscendingOrder().And.OnlyHaveUniqueItems();
     });
 
     [Fact]
@@ -93,29 +95,29 @@ public sealed class TabStripAndControlPanelUiTests
     [Fact]
     public Task TheTabStripNeverShowsAScrollBarAndTheWheelScrollsIt() => TestApp.Run(() =>
     {
-        using UiHarness ui = OnBrowser(ManyTabs(20));
+        using UiHarness ui = OnBrowser(ManyTabs(40));
         var scroller = ui.Named<ScrollViewer>("TabStripScroller");
-        scroller.HorizontalScrollBarVisibility.Should().Be(ScrollBarVisibility.Hidden);
-        scroller.Extent.Width.Should().BeGreaterThan(scroller.Viewport.Width, "twenty tabs overflow");
-        ui.FindAll<ScrollBar>(s => s.Orientation == Avalonia.Layout.Orientation.Horizontal && s.IsVisible
+        scroller.VerticalScrollBarVisibility.Should().Be(ScrollBarVisibility.Hidden);
+        scroller.Extent.Height.Should().BeGreaterThan(scroller.Viewport.Height, "that many tabs overflow");
+        ui.FindAll<ScrollBar>(s => s.Orientation == Avalonia.Layout.Orientation.Vertical && s.IsVisible
             && scroller.IsVisualAncestorOf(s)).Should().BeEmpty();
 
         scroller.Offset = default;
         Point at = scroller.TranslatePoint(new Point(scroller.Bounds.Width / 2, scroller.Bounds.Height / 2), ui.Window)!.Value;
         ui.Window.MouseWheel(at, new Vector(0, -3), RawInputModifiers.None);
         ui.Settle();
-        scroller.Offset.X.Should().BeGreaterThan(0, "the wheel scrolls the tabs sideways");
+        scroller.Offset.Y.Should().BeGreaterThan(0, "the wheel scrolls the tabs");
     });
 
     [Fact]
     public Task TheSelectedTabIsScrolledIntoView() => TestApp.Run(() =>
     {
-        using UiHarness ui = OnBrowser(ManyTabs(20));
+        using UiHarness ui = OnBrowser(ManyTabs(40));
         var scroller = ui.Named<ScrollViewer>("TabStripScroller");
         scroller.Offset = default;
-        ui.ViewModel.Browser.SelectedTab = ui.ViewModel.Browser.Tabs[19];
+        ui.ViewModel.Browser.SelectedTab = ui.ViewModel.Browser.Tabs[^1];
         ui.Settle();
-        scroller.Offset.X.Should().BeGreaterThan(0);
+        scroller.Offset.Y.Should().BeGreaterThan(0);
     });
 
     [Theory]
@@ -127,7 +129,86 @@ public sealed class TabStripAndControlPanelUiTests
         ui.ViewModel.Settings.TabWidth = width;
         ui.Settle();
         ui.Host.Config.Browser.TabWidth.Should().Be(width);
-        Headers(ui).Select(h => h.Bounds.Width).Should().AllBeEquivalentTo((double)width);
+        ui.Named<DockPanel>("TabColumn").Bounds.Width.Should().Be(width);
+    });
+
+    [Fact]
+    public Task ATabIsSpeakerTitleCloseAndTheSelectedOneIsSolidBlue() => TestApp.Run(() =>
+    {
+        using UiHarness ui = OnBrowser(ManyTabs(2));
+        ui.ViewModel.Browser.SelectedTab = ui.ViewModel.Browser.Tabs[1];
+        ui.Window.MouseMove(new Point(600, 700), RawInputModifiers.None);
+        ui.Settle();
+        double Left(Border header, Func<Control, bool> match)
+        {
+            Control part = header.GetVisualDescendants().OfType<Control>().First(match);
+            return part.TranslatePoint(default, header)!.Value.X;
+        }
+        foreach (Border header in Headers(ui))
+        {
+            new[] { Left(header, c => c.Name == "TabAudioButton"), Left(header, c => c.Classes.Contains("tabtitle")), Left(header, c => c.Name == "TabCloseButton") }
+                .Should().BeInAscendingOrder("speaker, title, close");
+        }
+        Color(Headers(ui)[1]).Should().Be(Avalonia.Media.Color.Parse("#2563EB"));
+        Color(Headers(ui)[0]).Should().NotBe(Color(Headers(ui)[1]));
+
+        static Avalonia.Media.Color Color(Border b) => ((Avalonia.Media.ISolidColorBrush)b.Background!).Color;
+    });
+
+    [Fact]
+    public Task TabsShowOnlyOnTheBrowserPage() => TestApp.Run(() =>
+    {
+        using UiHarness ui = OnBrowser(ManyTabs(2));
+        foreach (string page in new[] { "Walls", "Streams", "Settings" })
+        {
+            ui.ShowTab(page);
+            Headers(ui).Should().BeEmpty();
+        }
+        ui.ShowTab("Browser");
+        Headers(ui).Should().HaveCount(2);
+    });
+
+    // ---- The rail ----
+
+    [Fact]
+    public Task CollapsingTheRailLeavesWorkingIconsGivesThePageRoomAndIsSaved() => TestApp.Run(() =>
+    {
+        using UiHarness ui = OnBrowser(ManyTabs(1));
+        double rail = ui.Named<Border>("Rail").Bounds.Width, page = ui.Named<Control>("Browser").Bounds.Width;
+        ui.Click(ui.Named<Button>("CollapseRailButton"));
+
+        double small = ui.Named<Border>("Rail").Bounds.Width;
+        small.Should().BeLessThan(70);
+        ui.Named<Control>("Browser").Bounds.Width.Should().Be(page + rail - small);
+        ui.Host.Config.RailCollapsed.Should().BeTrue();
+        ui.FindAll<TextBlock>(t => t.Text is "Browser" or "Settings" or "Keep on top").Should().BeEmpty("only icons are left");
+        ui.ShowTab("Walls");
+        ui.ViewModel.IsWallsTab.Should().BeTrue();
+        ui.Click(ui.Named<ToggleButton>("PinButton"));
+        ui.Window.Topmost.Should().BeTrue();
+
+        ui.Click(ui.Named<Button>("CollapseRailButton"));
+        (ui.Named<Border>("Rail").Bounds.Width, ui.Host.Config.RailCollapsed).Should().Be((rail, false));
+    });
+
+    [Fact]
+    public Task ASavedCollapsedRailOpensCollapsed() => TestApp.Run(() =>
+    {
+        AppConfig saved = ConfigRules.Normalize(new AppConfig { RailCollapsed = true });
+        ConfigDocument.TryParse(ConfigDocument.Serialize(saved), out AppConfig back, out _).Should().BeTrue();
+        using UiHarness ui = UiHarness.Start(back);
+        ui.Named<Border>("Rail").Bounds.Width.Should().BeLessThan(70);
+    });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task TheFootIsPinVersionVpnSettings(bool collapsed) => TestApp.Run(() =>
+    {
+        using UiHarness ui = UiHarness.Start(new AppConfig { RailCollapsed = collapsed, Vpn = new VpnConfig { AutoConnect = true } });
+        new[] { "PinButton", "RailVersion", "VpnStatus", "SettingsTabButton" }
+            .Select(name => ui.Named<Control>(name).TranslatePoint(default, ui.Window)!.Value.Y)
+            .Should().BeInAscendingOrder().And.OnlyHaveUniqueItems();
     });
 
     // ---- On top ----

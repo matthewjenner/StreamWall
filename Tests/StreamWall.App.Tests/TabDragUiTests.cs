@@ -7,15 +7,16 @@ using StreamWall.Core.Config;
 
 namespace StreamWall.App.Tests;
 
-/// <summary>v0.2.4: Browser tabs reorder by dragging, and the new order is saved.</summary>
+/// <summary>Browser tabs reorder by dragging up and down, and the new order is saved.</summary>
 public sealed class TabDragUiTests
 {
+    private const double Slot = Views.BrowserView.TabHeight + Views.BrowserView.TabGap;
+
     private static AppConfig Tabs(int count) => new()
     {
         Browser = new BrowserConfig
         {
             Tabs = [.. Enumerable.Range(0, count).Select(i => $"https://cams.example.invalid/{i}")],
-            TabWidth = 160,
         },
     };
 
@@ -31,29 +32,29 @@ public sealed class TabDragUiTests
     private static Point Center(UiHarness ui, Control c) =>
         c.TranslatePoint(new Point(c.Bounds.Width / 2, c.Bounds.Height / 2), ui.Window)!.Value;
 
-    /// <summary>Presses on <paramref name="from"/>, moves in small steps by <paramref name="dx"/>, releases.</summary>
-    private static void Drag(UiHarness ui, Point from, double dx)
+    /// <summary>Presses on <paramref name="from"/>, moves in small steps down by <paramref name="dy"/>, releases.</summary>
+    private static void Drag(UiHarness ui, Point from, double dy)
     {
         ui.Window.MouseMove(from, RawInputModifiers.None);
         ui.Window.MouseDown(from, MouseButton.Left, RawInputModifiers.None);
-        int steps = Math.Max(1, (int)Math.Abs(dx / 20));
+        int steps = Math.Max(1, (int)Math.Abs(dy / 10));
         for (int i = 1; i <= steps; i++)
         {
-            ui.Window.MouseMove(new Point(from.X + dx * i / steps, from.Y), RawInputModifiers.LeftMouseButton);
+            ui.Window.MouseMove(new Point(from.X, from.Y + dy * i / steps), RawInputModifiers.LeftMouseButton);
             ui.Settle(10);
         }
-        ui.Window.MouseUp(new Point(from.X + dx, from.Y), MouseButton.Left, RawInputModifiers.None);
+        ui.Window.MouseUp(new Point(from.X, from.Y + dy), MouseButton.Left, RawInputModifiers.None);
         ui.Settle();
     }
 
     private static List<string> Urls(UiHarness ui) => [.. ui.ViewModel.Browser.Tabs.Select(t => t.Url)];
 
     [Fact]
-    public Task DraggingATabRightMovesItAndSavesTheOrder() => TestApp.Run(() =>
+    public Task DraggingATabDownMovesItAndSavesTheOrder() => TestApp.Run(() =>
     {
         using UiHarness ui = OnBrowser(4);
         BrowserTabViewModel first = ui.ViewModel.Browser.Tabs[0];
-        Drag(ui, Center(ui, Headers(ui)[0]), 162 * 2);
+        Drag(ui, Center(ui, Headers(ui)[0]), Slot * 2);
 
         ui.ViewModel.Browser.Tabs.IndexOf(first).Should().Be(2, "it was dropped over the third slot");
         ui.ViewModel.Browser.SelectedTab.Should().BeSameAs(first, "the dragged tab is selected, as in a browser");
@@ -64,7 +65,7 @@ public sealed class TabDragUiTests
     });
 
     [Fact]
-    public Task DraggingATabLeftPastTheStartPutsItFirst() => TestApp.Run(() =>
+    public Task DraggingATabUpPastTheStartPutsItFirst() => TestApp.Run(() =>
     {
         using UiHarness ui = OnBrowser(3);
         BrowserTabViewModel last = ui.ViewModel.Browser.Tabs[2];
@@ -88,7 +89,7 @@ public sealed class TabDragUiTests
     {
         using UiHarness ui = OnBrowser(3);
         Border header = Headers(ui)[0];
-        Drag(ui, Center(ui, header), 162);
+        Drag(ui, Center(ui, header), Slot);
         Headers(ui)[1].Should().BeSameAs(header, "headers move, never rebuilt");
         header.Classes.Should().NotContain("dragging", "the drag ended");
 

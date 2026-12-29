@@ -56,8 +56,9 @@ developer or AI assistant sees while working on the app. The repo is public.
   sign-in setup: no sign-in page, pattern or selector to configure. The app
   never sees, stores or automates credentials or 2FA codes. Password saving
   and autofill are off in the profile.
-  - **Tabs:** a strip with each tab's title, a speaker button while it plays
-    audio (click to mute it), and a close button; middle-click closes; +
+  - **Tabs:** a column down the side of the Browser page (only there), one tab
+    per row: a speaker button while it plays audio (click to mute it), the
+    title, and a close button. The selected tab is solid blue; middle-click closes; +
     opens one. Middle-click, Ctrl+click and new-window links open a tab, and
     the right-click menu offers "Open link in new tab". Background tabs keep
     running, so several streams can play in tabs (some sites pause hidden
@@ -66,13 +67,13 @@ developer or AI assistant sees while working on the app. The repo is public.
     on when you leave, unless you mute it. Closing the last tab leaves a fresh one. Settings: **reopen all
     tabs on launch** (default) or start with one tab at the last page;
     **tabs from links load in the background** (default) or come to the front.
-    Tabs never move under the mouse: every tab has the same fixed width
-    (Settings, **Tab width**, default 200), the speaker's slot is always
+    Tabs never move under the mouse: every tab fills the column (Settings,
+    **Tab column width**, default 200), the speaker's slot is always
     reserved, and titles are trimmed, so changing titles and intermittent
-    audio cannot resize anything. Tabs past the window's width scroll sideways
+    audio cannot resize anything. Tabs past the window's height scroll
     with the mouse wheel; no scroll bar is shown; the selected tab is always
     scrolled into view. **Drag a tab to reorder it** (it moves into the slot
-    under the pointer as you drag, the strip scrolls at either end, and the new
+    under the pointer as you drag, the column scrolls at either end, and the new
     order is saved); a press that moves less than a few pixels is a click.
     A tab's title follows the page's title as it changes (WebView2's title
     change notification, no polling).
@@ -152,6 +153,11 @@ developer or AI assistant sees while working on the app. The repo is public.
 - **Reload all** on the Walls tab reloads every cell, staggered like startup.
 - **Presets.** Save and restore whole arrangements (walls, grids, cell-to-stream
   mapping, volumes). The last-used preset loads on launch.
+- **Side rail.** Browser, Walls and Streams at the top; at the foot, top to
+  bottom, the pin, the version, the VPN status and Settings. A button at the
+  top **collapses it to icons** (remembered), which gives the page its width;
+  names then show as tooltips and the VPN status is its colored dot. The
+  Browser's tab column does not collapse.
 - **Control panel.** A side rail (Darkroom, below) with the pages, in order:
   **Browser** (above; the main page, where
   the app opens), **Walls** (the 1-3 walls with their grids, add /
@@ -177,7 +183,7 @@ developer or AI assistant sees while working on the app. The repo is public.
   - The VPN carries whatever ExpressVPN is set to carry. A split-tunnel rule for
     StreamWall alone does **not** cover its pages (see TECHARCH), so "All Other
     Apps" must stay on "Use VPN".
-- **Keep the control panel on top:** a pin button at the foot of the rail toggles it
+- **Keep the control panel on top:** a pin at the foot of the rail toggles it
   above every other window, walls included (also in Settings; remembered).
 - **Check for updates:** Settings > Updates shows the version and update
   status, with **Check for updates** (instead of waiting for the hourly check)

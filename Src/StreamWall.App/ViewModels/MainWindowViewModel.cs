@@ -87,6 +87,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PinTip))]
     private bool _controlPanelOnTop;
 
+    /// <summary>The rail shows only icons, giving the page its width (remembered).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CollapseRailTip), nameof(RailVersion))]
+    private bool _railCollapsed;
+
+    public string CollapseRailTip => RailCollapsed ? "Expand the sidebar" : "Collapse the sidebar to icons";
+
+    /// <summary>The version at the rail's foot; without "dev" where only icons fit.</summary>
+    public string RailVersion => RailCollapsed ? "v" + AppHost.Version : Version;
+
+    [RelayCommand]
+    private void ToggleRail() => _host.Update(c => c with { RailCollapsed = !c.RailCollapsed });
+
     private bool _applying;
 
     public string PinTip => ControlPanelOnTop ? "Stop keeping StreamWall on top" : "Keep StreamWall on top of other windows";
@@ -136,6 +149,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         IsLoading = false;
         _applying = true;
         ControlPanelOnTop = config.ControlPanelOnTop;
+        RailCollapsed = config.RailCollapsed;
         _applying = false;
         int streams = config.Streams.Count;
         int placed = config.Walls.Sum(w => w.Cells.Count(c => c is not null));
