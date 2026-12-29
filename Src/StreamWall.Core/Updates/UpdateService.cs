@@ -33,11 +33,8 @@ public interface IUpdater
     /// <summary>Downloads the version <see cref="CheckAsync"/> found.</summary>
     Task DownloadAsync(Action<int> progress, CancellationToken cancellationToken);
 
-    /// <summary>Exits, applies the downloaded update and starts the new version.</summary>
-    void ApplyAndRestart();
-
-    /// <summary>Applies the downloaded update once this process has exited, without restarting.</summary>
-    void ApplyOnExit();
+    /// <summary>Applies the downloaded update once this process has exited, then starts it if <paramref name="restart"/>.</summary>
+    void ApplyOnExit(bool restart);
 }
 
 /// <summary>
@@ -57,10 +54,14 @@ public sealed class UpdateService(IUpdater updater, TimeProvider time, DiagLog l
     private readonly CancellationTokenSource _stop = new();
     private ITimer? _timer;
     private bool _busy;
+    private bool _restart;
 
     public UpdateState State { get; private set; } = new(UpdateStatus.Idle);
 
     public event Action<UpdateState>? StateChanged;
+
+    /// <summary>Quit the normal way now; <see cref="OnQuit"/> then installs and restarts.</summary>
+    public event Action? QuitRequested;
 
     public bool IsDownloaded => State.Status == UpdateStatus.Downloaded;
 
@@ -122,14 +123,15 @@ public sealed class UpdateService(IUpdater updater, TimeProvider time, DiagLog l
         if (!IsDownloaded)
             return;
         log.UpdateInstalling(State.Version ?? "?");
-        updater.ApplyAndRestart();
+        _restart = true;
+        QuitRequested?.Invoke();
     }
 
-    /// <summary>Call when the app quits: a downloaded update installs then .</summary>
+    /// <summary>Call when the app quits: a downloaded update installs once it has exited.</summary>
     public void OnQuit()
     {
         if (IsDownloaded)
-            updater.ApplyOnExit();
+            updater.ApplyOnExit(_restart);
     }
 
     private void Progress(string version, int percent)

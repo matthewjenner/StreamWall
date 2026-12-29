@@ -86,7 +86,12 @@ public sealed class UpdateServiceTests
         await service.CheckAsync();
         _updater.Checks.Should().Be(1);
 
+        bool quitting = false;
+        service.QuitRequested += () => quitting = true;
         service.Install();
+        quitting.Should().BeTrue();
+        _updater.Applied.Should().BeEmpty("the app quits the normal way first");
+        service.OnQuit();
         _updater.Applied.Should().Equal("restart");
     }
 
@@ -171,9 +176,7 @@ public sealed class UpdateServiceTests
             return Downloaded.Task;
         }
 
-        public void ApplyAndRestart() => Applied.Add("restart");
-
-        public void ApplyOnExit() => Applied.Add("on exit");
+        public void ApplyOnExit(bool restart) => Applied.Add(restart ? "restart" : "on exit");
     }
 
     private sealed class Sink(List<string> lines) : IDiagSink

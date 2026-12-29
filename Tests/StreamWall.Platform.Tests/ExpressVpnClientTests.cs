@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using StreamWall.Core.Vpn;
 
 namespace StreamWall.Platform.Tests;
@@ -33,6 +34,49 @@ public sealed class ExpressVpnClientTests : TempFolderTest
         client.IsInstalled.Should().BeFalse();
         await client.Invoking(c => c.ConnectAsync(TestContext.Current.CancellationToken)).Should().ThrowAsync<VpnClientException>();
         await client.Invoking(c => c.EnsureRunningAsync(TestContext.Current.CancellationToken)).Should().ThrowAsync<VpnClientException>();
+    }
+
+    /// <summary>
+    /// The 0.3.0 update bug: the monitor ran in StreamWall's install folder and outlived it, so no
+    /// update could replace that folder. The consumer here never resumes, as when the app is quitting.
+    /// </summary>
+    [Fact]
+    public async Task TheMonitorRunsInItsOwnFolderAndEndsWithTheCancelItself()
+    {
+        BuildStandIn();
+        var client = new ExpressVpnClient([Folder]);
+        using var stop = new CancellationTokenSource();
+        IAsyncEnumerator<VpnReading> readings = client.WatchAsync(stop.Token).GetAsyncEnumerator(TestContext.Current.CancellationToken);
+        (await readings.MoveNextAsync()).Should().BeTrue();
+        readings.Current.Should().Be(VpnReading.Connected);
+
+        string[] facts = await File.ReadAllLinesAsync(Path.Combine(Folder, "facts.txt"), TestContext.Current.CancellationToken);
+        facts[1].Should().BeEquivalentTo(Folder, "it must not hold StreamWall's folder");
+        using Process monitor = Process.GetProcessById(int.Parse(facts[0], System.Globalization.CultureInfo.InvariantCulture));
+        monitor.HasExited.Should().BeFalse();
+
+        await stop.CancelAsync();
+        monitor.WaitForExit(5000).Should().BeTrue("canceling ends it, without waiting for the reader");
+        await readings.DisposeAsync();
+    }
+
+    /// <summary>A pretend expressvpnctl (built with Windows' own C# compiler): notes its id and folder, reports Connected, waits.</summary>
+    private void BuildStandIn()
+    {
+        string source = Path.Combine(Folder, "standin.cs");
+        File.WriteAllText(source, """
+            class P { static void Main() {
+              System.IO.File.WriteAllLines(System.AppDomain.CurrentDomain.BaseDirectory + "facts.txt",
+                new[] { System.Diagnostics.Process.GetCurrentProcess().Id.ToString(), System.Environment.CurrentDirectory });
+              System.Console.WriteLine("Connected");
+              System.Threading.Thread.Sleep(30000);
+            } }
+            """);
+        string compiler = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Microsoft.NET", "Framework64", "v4.0.30319", "csc.exe");
+        var info = new ProcessStartInfo(compiler, ["/nologo", "/out:" + Path.Combine(Folder, "expressvpnctl.exe"), source]) { CreateNoWindow = true };
+        using Process build = Process.Start(info)!;
+        build.WaitForExit();
+        build.ExitCode.Should().Be(0);
     }
 
     [Fact]

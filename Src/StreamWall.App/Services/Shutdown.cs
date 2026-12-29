@@ -14,6 +14,8 @@ public static class Shutdown
     public static void Wire(Window controlPanel, WallManager walls, AppHost host)
     {
         bool saved = false;
+        // Restart and install is a normal quit that comes back.
+        host.Updates.QuitRequested += controlPanel.Close;
         controlPanel.Closing += async (_, e) =>
         {
             if (saved)
@@ -23,15 +25,22 @@ public static class Shutdown
             try
             {
                 await host.FlushAsync();
-                // A downloaded update installs once this process has exited.
-                host.Updates.OnQuit();
             }
             finally
             {
-                // Last: takes the Browser's pages down first, then disconnects (never throws).
+                // Takes the Browser's pages down first, then disconnects (never throws).
                 await host.Vpn.QuitAsync();
-                saved = true;
-                controlPanel.Close();
+                try
+                {
+                    // Last, with nothing of ours left running: a downloaded update installs once this
+                    // process has exited, and gives up if anything still uses the install folder.
+                    host.Updates.OnQuit();
+                }
+                finally
+                {
+                    saved = true;
+                    controlPanel.Close();
+                }
             }
         };
     }

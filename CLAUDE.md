@@ -16,7 +16,7 @@ It is **.NET 10 + Avalonia 12**, following Klakr's layout and the standards of
 Updatr and RingView (the newest local apps), released with Velopack from this
 **public** repo. `Docs/workplan.md` has the phases and decisions.
 
-Status: **v0.4.0.** The control panel (a collapsible Darkroom side rail: Browser
+Status: **v0.4.1.** The control panel (a collapsible Darkroom side rail: Browser
 with draggable tabs down its side, where it opens / Walls / Streams / Settings), 1-3 wall windows,
 Send to wall with the picker, ExpressVPN auto-connect, and the demo site work. Next: M4 wall polish, M5 resilience (see `Docs/workplan.md`).
 
@@ -163,7 +163,11 @@ Directory.Packages.props   Central package versions (check nuget.org before addi
   it as large as its neighbors). `IconConventionTests` requires every size, including 256.
 - **Updates only act in an installed copy** (Velopack `IsInstalled`); dev, demo
   and `artifacts/publish` runs show no update banner. A downloaded update
-  installs on quit (or "Restart and install" in the banner).
+  installs on quit (or "Restart and install" in the banner, which is a normal quit
+  that comes back). **Any process still using the install folder blocks the update**,
+  even just as its working folder: start child processes with their own
+  `WorkingDirectory` and end them on quit. Velopack's log is
+  `%LOCALAPPDATA%\velopack\velopack_StreamWall.log`.
 - **The installed copy locks nothing in the repo,** so rebuilding never needs it
   closed; only a running dev build (`bin/Debug`) blocks a rebuild.
 

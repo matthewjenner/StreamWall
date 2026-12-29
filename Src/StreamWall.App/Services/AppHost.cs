@@ -52,11 +52,11 @@ public sealed class AppHost : IDisposable
     }
 
     /// <summary>Memory-only config and log; the demo site; a demo-only WebView2 profile, never the real one.</summary>
-    public static AppHost CreateDemo(AppConfig? seed = null, IVpnClient? vpn = null)
+    public static AppHost CreateDemo(AppConfig? seed = null, IVpnClient? vpn = null, IUpdater? updater = null)
     {
         string demoProfile = AppPaths.DemoWebView;
         return new AppHost(new MemoryConfigStore(ConfigDocument.Serialize(seed ?? DemoConfig())), new MemoryDiagSink(),
-            new WebEnvironment(demoProfile, demo: true), new NotInstalled(), vpn ?? new DemoVpnClient(), demo: true, dev: false, ownedSink: null);
+            new WebEnvironment(demoProfile, demo: true), updater ?? new NotInstalled(), vpn ?? new DemoVpnClient(), demo: true, dev: false, ownedSink: null);
     }
 
     public bool Demo { get; }
@@ -293,7 +293,5 @@ internal sealed class NotInstalled : IUpdater
 
     public Task DownloadAsync(Action<int> progress, CancellationToken cancellationToken) => Task.CompletedTask;
 
-    public void ApplyAndRestart() { }
-
-    public void ApplyOnExit() { }
+    public void ApplyOnExit(bool restart) { }
 }

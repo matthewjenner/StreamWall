@@ -49,15 +49,10 @@ public sealed class VelopackUpdater : IUpdater
             ? Task.CompletedTask
             : _manager.DownloadUpdatesAsync(_found, progress, cancellationToken);
 
-    public void ApplyAndRestart()
+    // Never ApplyUpdatesAndRestart: it ends the process on the spot, skipping the save and the VPN's cleanup.
+    public void ApplyOnExit(bool restart)
     {
         if (_manager is not null && _found is not null)
-            _manager.ApplyUpdatesAndRestart(_found.TargetFullRelease);
-    }
-
-    public void ApplyOnExit()
-    {
-        if (_manager is not null && _found is not null)
-            _manager.WaitExitThenApplyUpdates(_found.TargetFullRelease, silent: true, restart: false);
+            _manager.WaitExitThenApplyUpdates(_found.TargetFullRelease, silent: !restart, restart: restart);
     }
 }

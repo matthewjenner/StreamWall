@@ -10,6 +10,10 @@ namespace StreamWall.Platform;
 /// ExpressVPN through its own command-line tool, <c>expressvpnctl</c> (checked against 14.3).
 /// Reading the state and connecting use no admin rights; changing its settings would, so StreamWall
 /// changes none. The tool's output is never logged.
+/// <para>
+/// Everything runs from ExpressVPN's own folder: a process keeps its working folder in use, and one
+/// inherited from the installed StreamWall blocks every update for as long as that process lives.
+/// </para>
 /// </summary>
 public sealed class ExpressVpnClient(IReadOnlyList<string>? folders = null) : IVpnClient
 {
@@ -32,7 +36,7 @@ public sealed class ExpressVpnClient(IReadOnlyList<string>? folders = null) : IV
             return;
         try
         {
-            using Process? started = Process.Start(new ProcessStartInfo(app) { UseShellExecute = true });
+            using Process? started = Process.Start(new ProcessStartInfo(app) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(app)! });
         }
         catch (Win32Exception)
         {
@@ -44,6 +48,8 @@ public sealed class ExpressVpnClient(IReadOnlyList<string>? folders = null) : IV
     public async IAsyncEnumerable<VpnReading> WatchAsync([EnumeratorCancellation] CancellationToken cancellationToken)
     {
         using Process process = Start("monitor", "connectionstate");
+        // Within Cancel() itself: when quitting, the finally below may never get to run.
+        using CancellationTokenRegistration stop = cancellationToken.Register(() => Kill(process));
         try
         {
             _ = process.StandardError.ReadToEndAsync(CancellationToken.None);
@@ -103,8 +109,10 @@ public sealed class ExpressVpnClient(IReadOnlyList<string>? folders = null) : IV
 
     private Process Start(params string[] arguments)
     {
-        var info = new ProcessStartInfo(RequireTool(), arguments)
+        string tool = RequireTool();
+        var info = new ProcessStartInfo(tool, arguments)
         {
+            WorkingDirectory = Path.GetDirectoryName(tool)!,
             UseShellExecute = false,
             CreateNoWindow = true,
             RedirectStandardOutput = true,

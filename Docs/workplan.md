@@ -263,6 +263,11 @@ With streams configured in the app by the user:
 
 ### Decisions log
 
+- **2026-12-29** - Updates from 0.3.0 and 0.4.0 fail once the VPN setting has been
+  on: `expressvpnctl monitor` inherited the install folder as its working folder and
+  outlived StreamWall, so Velopack could not replace the folder. Now it runs from
+  ExpressVPN's folder, ends within the cancel, and Restart and install goes through
+  the normal quit (Velopack's own restart ends the process on the spot).
 - **2026-12-29** - Browser tabs run down a column inside the Browser page, and
   the rail collapses to icons to make room (user design, from a mockup). The
   tabs are not in the rail: they belong to one page, and sharing the rail would
