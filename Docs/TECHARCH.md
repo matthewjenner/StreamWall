@@ -178,7 +178,8 @@ use.
 
 As RingView: `dotnet publish` win-x64 self-contained, `vpk pack` into
 `StreamWall-win-Setup.exe` plus update packages, released to this repo's GitHub
-releases by `.github/workflows/release.yml` (idempotent on `VersionPrefix`,
+releases by the `release` job in `.github/workflows/ci.yml`, only on `main` and
+only after the secret scan and the tests pass (idempotent on `VersionPrefix`,
 never for 0.0.0). Installed copies check the releases without a token shortly
 after launch and hourly. `Scripts/pack.sh` builds the same installer locally.
 The WebView2 runtime is not bundled; Windows 11 ships it.

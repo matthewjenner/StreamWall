@@ -263,6 +263,9 @@ With streams configured in the app by the user:
 
 ### Decisions log
 
+- **2027-01-01** - One workflow, `ci.yml`: the release is a job that needs the secret
+  scan and the tests. Separate CI and Release workflows ran the tests twice for a new
+  version, and a release could ship while CI failed.
 - **2026-12-29** - Updates from 0.3.0 and 0.4.0 fail once the VPN setting has been
   on: `expressvpnctl monitor` inherited the install folder as its working folder and
   outlived StreamWall, so Velopack could not replace the folder. Now it runs from

@@ -46,9 +46,9 @@ deliberately outside the install folder, so uninstalling keeps your session).
 ## Releasing
 
 `<VersionPrefix>` in `Directory.Build.props` is the single source of truth. Bump it with
-`./Scripts/bump-version.sh [Major|Minor|Patch]`, commit, and push to `main`. CI publishes a
-[Velopack](https://velopack.io) release to this repo only if that version has not been
-released yet, so a push without a bump is a no-op. `./Scripts/pack.sh` builds the same
+`./Scripts/bump-version.sh [Major|Minor|Patch]`, commit, and push to `main`. Once the secret
+scan and the tests pass, CI publishes a [Velopack](https://velopack.io) release to this repo,
+only if that version has not been released yet, so a push without a bump is a no-op. `./Scripts/pack.sh` builds the same
 installer locally.
 
 ## Requirements

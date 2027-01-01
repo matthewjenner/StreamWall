@@ -173,13 +173,15 @@ Directory.Packages.props   Central package versions (check nuget.org before addi
 
 ## Release
 
-Releases come from **this repo** with Velopack (`.github/workflows/release.yml`,
-mirroring RingView): on every push to `main` it reads `<VersionPrefix>` from
-`Directory.Build.props` and, if `v<version>` is not yet a release here, tests,
-publishes win-x64 self-contained, runs `vpk pack`, and creates the release.
+Releases come from **this repo** with Velopack (`.github/workflows/ci.yml`,
+mirroring RingView). Every push and PR runs the secret scan and the tests; on
+`main`, once both pass, the `release` job reads `<VersionPrefix>` from
+`Directory.Build.props` and, if `v<version>` is not yet a release here,
+publishes win-x64 self-contained, runs `vpk pack`, and creates the release on
+the commit that was tested.
 A push without a bump is a no-op; 0.0.0 never releases.
 
 Flow: `./Scripts/bump-version.sh [Major|Minor|Patch]` -> commit -> push. CI
 never bumps or commits. Check the published release before assuming a version
-is unshipped (`gh release view v<version>`): the workflow is idempotent on the
+is unshipped (`gh release view v<version>`): the release job is idempotent on the
 version. Builds are unsigned (personal use), so SmartScreen may prompt.
