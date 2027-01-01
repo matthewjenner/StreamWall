@@ -6,9 +6,12 @@ Start with `CLAUDE.md` (Privacy first), then `Docs/workplan.md`.
 
 ## Where things stand
 
-No feature is open and nothing is half done. `main` is level with GitHub at `ea9209d`,
-and its CI run passed (376 tests). v0.4.1 is the latest release and is what is
+No feature is open and nothing is half done. v0.4.1 is the latest release and is what is
 installed on this PC.
+
+**The last CI run is red** (run 53189038241, commit `bbe26bc`, docs only). The secret
+scan and the tests passed; the `release` job failed. Nothing was published or changed.
+The fix is step 1 below.
 
 Done since v0.3.0: browser tabs in a column down the side, the collapsible rail, the
 always-visible VPN item, the updater fix (0.4.1), the single `ci.yml`, and the wall map
@@ -16,15 +19,25 @@ click fix.
 
 Next, in order:
 
-1. **The wall map click fix is not released.** It is on `main` but came after 0.4.1. It
+1. **Fix "Decide whether to release" in `.github/workflows/ci.yml`.** It hides the output
+   of `gh release view` and takes any failure as "not released yet". On that run the
+   lookup failed (the reason was hidden, so it is unknown), so the job built v0.4.1 again
+   and stopped at `gh release create`: "a release with the same tag name already exists".
+   - Carry on only when the error is "release not found". For any other error, print it
+     and stop. Keep the 0.0.0 and private-repo rules.
+   - Lint with actionlint. Rerunning the failed job may turn the run green, but does not
+     fix this.
+   - RingView has the same step, and other apps given the same workflow change may too.
+     Ask the user before touching another repo.
+2. **The wall map click fix is not released.** It is on `main` but came after 0.4.1. It
    ships with the next version bump (the user decides when to bump).
-2. **Watch that release closely.** It is the first real run of two things:
-   - the publish, pack and create-release steps inside `ci.yml` (only the checks and the
-     "already released" skip have run so far);
+3. **Watch that release closely.** It is the first real run of two things:
+   - creating a release from `ci.yml` (its publish and pack steps did run, and passed, in
+     the red run above);
    - the updater fix, as the first update installed *from* 0.4.1. Use "Restart and
      install" with the VPN setting on, then check the version in the rail. If it fails,
      read `%LOCALAPPDATA%\velopack\velopack_StreamWall.log`.
-3. **M4, the rest of wall polish:** presets, expand a cell, always-on-top walls, global
+4. **M4, the rest of wall polish:** presets, expand a cell, always-on-top walls, global
    hotkeys, the 12-cell measurement. Then M5 and M6 (`Docs/workplan.md`).
 
 ## Decisions not written down elsewhere
@@ -58,6 +71,7 @@ disconnects the VPN (`Docs/DESIGN.md`); why the wall map redraws only on a chang
 
 ## Known bugs and gaps
 
+- The release check in `ci.yml` takes a failed lookup as "not released" (step 1 above).
 - If StreamWall crashes or is killed, its `expressvpnctl monitor` can stay running. Since
   0.4.1 that no longer blocks updates; it is only a leftover process.
 - The `dotnet` job in `ci.yml` skips its tests, and still passes, if `StreamWall.slnx` is
@@ -111,4 +125,4 @@ Other files:
   recreates. `obj/` stores full paths, so build once after moving the folder.
 - **Empty folder:** `TestResults/`, not needed.
 - **Stashes:** none. **Local-only branches:** none. **Other worktrees:** none.
-- **Unpushed commits:** none when this was written.
+- **Unpushed commits:** none, apart from the commit that adds this update.
