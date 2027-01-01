@@ -35,7 +35,20 @@ public sealed record WallMap(IReadOnlyList<WallMapWall> Walls, CellRef? NextEmpt
             : "";
 }
 
-public sealed record WallMapWall(Guid Id, string Name, int Rows, int Columns, bool IsOpen, IReadOnlyList<WallMapCell> Cells);
+/// <summary>
+/// Equal when everything drawn is equal, cells included (a record alone compares the list by
+/// reference). Every config save builds a new map; an equal one must not redraw, or the button
+/// under a click in progress is replaced and the click is lost.
+/// </summary>
+public sealed record WallMapWall(Guid Id, string Name, int Rows, int Columns, bool IsOpen, IReadOnlyList<WallMapCell> Cells)
+{
+    public bool Equals(WallMapWall? other) =>
+        other is not null
+        && (Id, Name, Rows, Columns, IsOpen) == (other.Id, other.Name, other.Rows, other.Columns, other.IsOpen)
+        && Cells.SequenceEqual(other.Cells);
+
+    public override int GetHashCode() => HashCode.Combine(Id, Name, Rows, Columns, IsOpen, Cells.Count);
+}
 
 public sealed record WallMapCell(CellRef Ref, int Number, Guid? StreamId, string Label)
 {

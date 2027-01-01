@@ -25,6 +25,23 @@ public sealed class WallMapTests
     }
 
     [Fact]
+    public void AWallsMapChangesOnlyWithWhatItShows()
+    {
+        AppConfig c = ConfigRules.Normalize(new AppConfig());
+        (c, Guid w) = WallLayout.AddWall(c, 1, 2);
+        (c, Guid s, _) = WallLayout.SendToWall(c, "https://cams.example.invalid/1", new CellRef(w, 0));
+        WallMapWall before = WallMap.From(c).Walls[0];
+
+        WallMapWall same = WallMap.From(c with { MasterVolume = 12 }).Walls[0];
+        same.Should().Be(before);
+        same.GetHashCode().Should().Be(before.GetHashCode());
+
+        WallMap.From(WallLayout.UpdateStream(c, s, x => x with { Label = "Front door" })).Walls[0].Should().NotBe(before);
+        WallMap.From(WallLayout.Clear(c, new CellRef(w, 0))).Walls[0].Should().NotBe(before);
+        WallMap.From(WallLayout.Resize(c, w, 2, 2)).Walls[0].Should().NotBe(before);
+    }
+
+    [Fact]
     public void TheMapNeverCarriesUrls()
     {
         AppConfig c = ConfigRules.Normalize(new AppConfig());

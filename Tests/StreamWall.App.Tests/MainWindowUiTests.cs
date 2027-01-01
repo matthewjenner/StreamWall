@@ -1,3 +1,6 @@
+using Avalonia.Input;
+using Avalonia.Headless;
+using Avalonia;
 using Avalonia.Controls;
 using StreamWall.App.Services;
 using StreamWall.App.ViewModels;
@@ -171,6 +174,23 @@ public sealed class MainWindowUiTests
         ui.Host.Config.Walls[0].Cells[0].Should().BeNull();
         ui.Host.Config.Streams.Should().HaveCount(3);
         ui.LogText.Should().Contain("wall 1 cell 1 cleared");
+    });
+
+    /// <summary>Saving the window's position redrew the map, removing the button under a click in progress.</summary>
+    [Fact]
+    public Task AnUnrelatedSaveDuringAClickDoesNotLoseIt() => TestApp.Run(() =>
+    {
+        using UiHarness ui = UiHarness.Start();
+        ui.ShowTab("Walls");
+        Button clear = ui.FindAll<Button>(b => b.Name == "ClearCell").First();
+        Point at = clear.TranslatePoint(new Point(clear.Bounds.Width / 2, clear.Bounds.Height / 2), ui.Window)!.Value;
+        ui.Window.MouseMove(at, RawInputModifiers.None);
+        ui.Window.MouseDown(at, MouseButton.Left, RawInputModifiers.None);
+        ui.Host.Update(c => c with { ControlPanel = new WindowPlacement(1, 2, 1180, 760) });
+        ui.Settle();
+        ui.Window.MouseUp(at, MouseButton.Left, RawInputModifiers.None);
+        ui.Settle();
+        ui.Host.Config.Walls[0].Cells[0].Should().BeNull("the click cleared the cell");
     });
 
     [Fact]
