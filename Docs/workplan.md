@@ -263,6 +263,10 @@ With streams configured in the app by the user:
 
 ### Decisions log
 
+- **2027-01-01** - A wall's map redraws only when what it shows changes
+  (`WallMapWall` equality includes its cells). Every config save built a new map, so a
+  save during a click (the window's position, saved 600 ms after a move) replaced the
+  button and lost the click. Found as an intermittent CI failure, not a flaky test.
 - **2027-01-01** - One workflow, `ci.yml`: the release is a job that needs the secret
   scan and the tests. Separate CI and Release workflows ran the tests twice for a new
   version, and a release could ship while CI failed.

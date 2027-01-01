@@ -155,7 +155,8 @@ developer or AI assistant sees while working on the app. The repo is public.
   mapping, volumes). The last-used preset loads on launch.
 - **Side rail.** Browser, Walls and Streams at the top; at the foot, top to
   bottom, the pin, the version, the VPN status and Settings. A button at the
-  top **collapses it to icons** (remembered), which gives the page its width;
+  top (a sidebar with an arrow, never a hamburger: that means something else to
+  the user) **collapses it to icons** (remembered), which gives the page its width;
   names then show as tooltips and the VPN status is its colored dot. The
   Browser's tab column does not collapse.
 - **Control panel.** A side rail (Darkroom, below) with the pages, in order:
@@ -179,7 +180,8 @@ developer or AI assistant sees while working on the app. The repo is public.
     installed" and "not responding", so an unknown state never leaks. **Load
     pages without VPN** in the banner overrides it until the next connection.
   - **Disconnect on quit** (default on) only undoes a connection StreamWall
-    made, after its pages are gone. "Restart and install" skips this.
+    made, after its pages are gone. "Restart and install" is a normal quit, so
+    it disconnects too, then connects again on relaunch.
   - It connects once per launch. A VPN the user disconnects stays disconnected.
   - The VPN carries whatever ExpressVPN is set to carry. A split-tunnel rule for
     StreamWall alone does **not** cover its pages (see TECHARCH), so "All Other
